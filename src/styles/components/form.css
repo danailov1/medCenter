@@ -1,0 +1,135 @@
+.search-form,
+.booking-form {
+  display: grid;
+  gap: var(--md2-space-2);
+}
+
+.search-row {
+  display: flex;
+  gap: var(--md2-space-1);
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font: var(--md2-typography-label);
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  min-height: 48px;
+  border: 1px solid rgba(19, 32, 28, 0.3);
+  border-radius: var(--md2-radius-small);
+  padding: 10px 12px;
+  background: #fff;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 3px solid rgba(197, 109, 31, 0.4);
+  outline-offset: 2px;
+}
+
+.button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: var(--md2-typography-label);
+}
+
+.button--primary {
+  background: var(--md2-color-primary);
+  color: var(--md2-color-on-primary);
+}
+
+.field-error,
+.booking-feedback {
+  min-height: 22px;
+  font: var(--md2-typography-label);
+  margin: 0;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--md2-color-error);
+}
+
+.booking-feedback--error,
+.field-error {
+  color: var(--md2-color-error);
+}
+
+.booking-feedback--success {
+  color: var(--md2-color-primary-dark);
+}
+
+.privacy-notice {
+  margin: 0;
+  color: rgba(19, 32, 28, 0.84);
+  font: var(--md2-typography-body-2);
+}
+
+.consent-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font: var(--md2-typography-body-2);
+  line-height: 1.5;
+}
+
+.consent-field input[type="checkbox"] {
+  min-height: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+}
+
+.consent-field input[aria-invalid="true"] {
+  outline: 2px solid var(--md2-color-error);
+  outline-offset: 2px;
+}
+
+.bot-trap {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--md2-space-2);
+}
+
+.chip {
+  min-height: 40px;
+  border: 1px solid rgba(19, 32, 28, 0.24);
+  border-radius: 99px;
+  background: #fff;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.chip--active {
+  border-color: var(--md2-color-primary);
+  color: var(--md2-color-primary);
+  background: rgba(15, 109, 99, 0.08);
+}

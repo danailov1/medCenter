@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore Center</title>
+    <meta
+      name="description"
+      content="Medical center website for services, doctors, schedules, and online appointments."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Merriweather:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/layout.css" />
+    <link rel="stylesheet" href="/src/styles/components/navigation.css" />
+    <link rel="stylesheet" href="/src/styles/components/cards.css" />
+    <link rel="stylesheet" href="/src/styles/components/form.css" />
+    <link rel="stylesheet" href="/src/styles/pages/home.css" />
+  </head>
+  <body>
+    <header class="top-app-bar" role="banner">
+      <div class="container top-app-bar__inner">
+        <p class="brand">MediCore Center</p>
+        <nav class="top-nav" aria-label="Primary">
+          <a href="#services">Services</a>
+          <a href="#doctors">Doctors</a>
+          <a href="#hours">Hours</a>
+          <a href="#booking" class="cta-link">Book</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero__grid">
+          <div>
+            <h1 id="hero-title">Care that listens first.</h1>
+            <p>
+              Explore services, meet specialists, and reserve your appointment in under two minutes.
+            </p>
+            <a class="button button--primary" href="#booking">Book Appointment</a>
+          </div>
+          <aside class="hero-panel" aria-label="Today at clinic">
+            <h2>Today</h2>
+            <p><strong>Open:</strong> 08:00 - 18:30</p>
+            <p><strong>Urgent line:</strong> +359 888 123 456</p>
+            <p class="tone">Fast intake. Calm space. Experienced team.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="search" aria-labelledby="search-title">
+        <div class="container">
+          <h2 id="search-title">Search</h2>
+          <form id="search-form" class="search-form" novalidate>
+            <label for="search-input">Find service or doctor</label>
+            <div class="search-row">
+              <input id="search-input" name="query" type="search" required minlength="2" />
+              <button class="button button--primary" type="submit">Search</button>
+            </div>
+            <p id="search-error" class="field-error" aria-live="polite"></p>
+          </form>
+          <div id="search-results" class="results-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="section" id="services" aria-labelledby="services-title">
+        <div class="container">
+          <h2 id="services-title">Services</h2>
+          <div id="service-filters" class="chips" role="group" aria-label="Service categories"></div>
+          <div id="services-list" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <section class="section" id="doctors" aria-labelledby="doctors-title">
+        <div class="container">
+          <h2 id="doctors-title">Doctors</h2>
+          <div id="doctors-list" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <section class="section hours" id="hours" aria-labelledby="hours-title">
+        <div class="container">
+          <h2 id="hours-title">Working Hours</h2>
+          <div id="hours-list" class="hours-grid"></div>
+        </div>
+      </section>
+
+      <section class="section" id="booking" aria-labelledby="booking-title">
+        <div class="container">
+          <h2 id="booking-title">Book Appointment</h2>
+          <form id="booking-form" class="booking-form" novalidate>
+            <div class="field-grid">
+              <label>
+                Full Name
+                <input name="patientName" required minlength="2" />
+                <span class="field-error" data-field-error="patientName" aria-live="polite"></span>
+              </label>
+              <label>
+                Contact (email or phone)
+                <input name="patientContact" required minlength="5" />
+                <span class="field-error" data-field-error="patientContact" aria-live="polite"></span>
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>
+                Service
+                <select name="serviceId" required></select>
+                <span class="field-error" data-field-error="serviceId" aria-live="polite"></span>
+              </label>
+              <label>
+                Doctor
+                <select name="doctorId" required></select>
+                <span class="field-error" data-field-error="doctorId" aria-live="polite"></span>
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>
+                Date
+                <input name="date" type="date" required />
+                <span class="field-error" data-field-error="date" aria-live="polite"></span>
+              </label>
+              <label>
+                Time
+                <input name="time" type="time" required />
+                <span class="field-error" data-field-error="time" aria-live="polite"></span>
+              </label>
+            </div>
+            <p class="privacy-notice">
+              Privacy notice: we use your contact details only to process this appointment request.
+            </p>
+            <label>
+              Human check (type 8)
+              <input name="humanCheck" inputmode="numeric" autocomplete="off" required />
+              <span class="field-error" data-field-error="humanCheck" aria-live="polite"></span>
+            </label>
+            <div class="bot-trap" aria-hidden="true">
+              <label for="booking-website">Website</label>
+              <input id="booking-website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <label class="consent-field" for="booking-consent">
+              <input id="booking-consent" name="consentAccepted" type="checkbox" value="on" required />
+              <span>I have read the privacy notice and consent to processing my booking data.</span>
+            </label>
+            <span class="field-error" data-field-error="consentAccepted" aria-live="polite"></span>
+            <button type="submit" class="button button--primary">Send Request</button>
+            <p id="booking-feedback" class="booking-feedback" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>MediCore Center</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/app/bootstrap.js"></script>
+  </body>
+</html>

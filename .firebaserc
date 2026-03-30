@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "dev": "medical-center-dev",
+    "prod": "medical-center-prod"
+  }
+}

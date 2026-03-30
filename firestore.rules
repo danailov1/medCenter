@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isNonEmptyString(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    function isDateFormat(value) {
+      return value is string && value.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isTimeFormat(value) {
+      return value is string && value.matches('^([01]\\d|2[0-3]):[0-5]\\d$');
+    }
+
+    function slotIdFor(doctorId, date, time) {
+      return doctorId + '|' + date + '|' + time;
+    }
+
+    match /services/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /doctors/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /workingHours/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /appointments/{docId} {
+      allow create: if request.resource.data.keys().hasAll([
+        'patientName',
+        'patientContact',
+        'patientContactRateLimitKey',
+        'doctorId',
+        'serviceId',
+        'date',
+        'time',
+        'consentAccepted',
+        'privacyNoticeVersion',
+        'consentAcceptedAt',
+        'status',
+        'createdAt'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'patientName',
+        'patientContact',
+        'patientContactRateLimitKey',
+        'doctorId',
+        'serviceId',
+        'date',
+        'time',
+        'consentAccepted',
+        'privacyNoticeVersion',
+        'consentAcceptedAt',
+        'status',
+        'createdAt'
+      ])
+      && request.resource.data.consentAccepted == true
+      && request.resource.data.patientContactRateLimitKey == request.resource.data.patientContact
+      && isNonEmptyString(request.resource.data.patientContactRateLimitKey, 5, 160)
+      && isNonEmptyString(request.resource.data.privacyNoticeVersion, 4, 24)
+      && request.resource.data.consentAcceptedAt is timestamp
+      && request.resource.data.status == 'requested'
+      && isNonEmptyString(request.resource.data.patientName, 2, 120)
+      && isNonEmptyString(request.resource.data.patientContact, 5, 160)
+      && isNonEmptyString(request.resource.data.doctorId, 3, 80)
+      && isNonEmptyString(request.resource.data.serviceId, 3, 80)
+      && isDateFormat(request.resource.data.date)
+      && isTimeFormat(request.resource.data.time)
+      && request.resource.data.createdAt is timestamp
+      && !exists(/databases/$(database)/documents/appointmentSlots/$(slotIdFor(
+        request.resource.data.doctorId,
+        request.resource.data.date,
+        request.resource.data.time
+      )))
+      && existsAfter(/databases/$(database)/documents/appointmentSlots/$(slotIdFor(
+        request.resource.data.doctorId,
+        request.resource.data.date,
+        request.resource.data.time
+      )))
+      && existsAfter(/databases/$(database)/documents/bookingRateLimits/$(request.resource.data.patientContactRateLimitKey));
+
+      allow read: if request.auth != null;
+      allow update, delete: if false;
+    }
+
+    match /appointmentSlots/{docId} {
+      allow create: if !exists(/databases/$(database)/documents/appointmentSlots/$(docId))
+      && request.resource.data.keys().hasAll([
+        'appointmentId',
+        'doctorId',
+        'date',
+        'time',
+        'createdAt'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'appointmentId',
+        'doctorId',
+        'date',
+        'time',
+        'createdAt'
+      ])
+      && isNonEmptyString(request.resource.data.appointmentId, 3, 120)
+      && isNonEmptyString(request.resource.data.doctorId, 3, 80)
+      && isDateFormat(request.resource.data.date)
+      && isTimeFormat(request.resource.data.time)
+      && request.resource.data.createdAt is timestamp
+      && docId == slotIdFor(
+        request.resource.data.doctorId,
+        request.resource.data.date,
+        request.resource.data.time
+      )
+      && !exists(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId))
+      && existsAfter(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId));
+
+      allow read: if request.auth != null;
+      allow update, delete: if false;
+    }
+
+    match /bookingRateLimits/{docId} {
+      allow create: if !exists(/databases/$(database)/documents/bookingRateLimits/$(docId))
+      && request.resource.data.keys().hasAll([
+        'patientContactKey',
+        'nextAllowedAt',
+        'updatedAt'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'patientContactKey',
+        'nextAllowedAt',
+        'updatedAt'
+      ])
+      && request.resource.data.patientContactKey == docId
+      && isNonEmptyString(request.resource.data.patientContactKey, 5, 160)
+      && request.resource.data.nextAllowedAt is timestamp
+      && request.resource.data.updatedAt is timestamp
+      && request.resource.data.nextAllowedAt > request.time;
+
+      allow update: if exists(/databases/$(database)/documents/bookingRateLimits/$(docId))
+      && request.resource.data.keys().hasAll([
+        'patientContactKey',
+        'nextAllowedAt',
+        'updatedAt'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'patientContactKey',
+        'nextAllowedAt',
+        'updatedAt'
+      ])
+      && request.resource.data.patientContactKey == docId
+      && request.resource.data.patientContactKey == resource.data.patientContactKey
+      && request.resource.data.nextAllowedAt is timestamp
+      && request.resource.data.updatedAt is timestamp
+      && request.time >= resource.data.nextAllowedAt
+      && request.resource.data.nextAllowedAt > request.time;
+
+      allow read, delete: if false;
+    }
+  }
+}

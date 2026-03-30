@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.firebase/
+playwright-report/
+test-results/
+.env
+.DS_Store
+firestore-debug.log
