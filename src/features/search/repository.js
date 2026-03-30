@@ -6,6 +6,7 @@ const PAGE_RESULTS = [
     title: "Services",
     subtitle: "Catalog",
     description: "Browse all available medical services and categories.",
+    href: "#services",
     keywords: ["services", "catalog", "treatments", "procedures"],
   },
   {
@@ -13,6 +14,7 @@ const PAGE_RESULTS = [
     title: "Doctors",
     subtitle: "Team",
     description: "Meet specialists and view doctor profiles.",
+    href: "#doctors",
     keywords: ["doctors", "team", "specialists", "physicians"],
   },
   {
@@ -20,6 +22,7 @@ const PAGE_RESULTS = [
     title: "Working Hours",
     subtitle: "Schedule",
     description: "Check clinic and doctor working schedules.",
+    href: "#hours",
     keywords: ["hours", "working", "schedule", "open", "closing"],
   },
   {
@@ -27,6 +30,7 @@ const PAGE_RESULTS = [
     title: "Book Appointment",
     subtitle: "Online Booking",
     description: "Submit an appointment request online with confirmation feedback.",
+    href: "#booking",
     keywords: ["book", "booking", "appointment", "reserve", "request"],
   },
 ];
@@ -46,6 +50,7 @@ export async function searchCatalog(query) {
     title: service.name,
     subtitle: service.category,
     description: service.description,
+    href: `#service-${service.id}`,
   }));
 
   const doctorResults = DOCTORS.filter(
@@ -60,6 +65,7 @@ export async function searchCatalog(query) {
     title: doctor.fullName,
     subtitle: doctor.specialties.join(", "),
     description: doctor.bio,
+    href: `#doctor-${doctor.id}`,
   }));
 
   const pageResults = PAGE_RESULTS.filter(
@@ -74,6 +80,7 @@ export async function searchCatalog(query) {
     title: page.title,
     subtitle: page.subtitle,
     description: page.description,
+    href: page.href,
   }));
 
   return [...serviceResults, ...doctorResults, ...pageResults];

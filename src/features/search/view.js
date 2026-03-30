@@ -12,6 +12,7 @@ export function renderSearchResults(rootElement, results) {
         <h3>${item.title}</h3>
         <p>${item.subtitle}</p>
         <p>${item.description}</p>
+        <a class="button button--primary card__action" href="${item.href}">Open result</a>
       </article>
     `,
     )

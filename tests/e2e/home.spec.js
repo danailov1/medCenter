@@ -13,6 +13,14 @@ test("search can find key pages", async ({ page }) => {
   await page.getByRole("button", { name: "Search" }).click();
 
   await expect(page.getByRole("article", { name: "Working Hours" })).toBeVisible();
+
+  await page
+    .getByRole("article", { name: "Working Hours" })
+    .getByRole("link", { name: "Open result" })
+    .click();
+
+  await expect(page).toHaveURL(/#hours$/);
+  await expect(page.locator("#hours-title")).toBeVisible();
 });
 
 test("booking shows field errors on invalid submit", async ({ page }) => {

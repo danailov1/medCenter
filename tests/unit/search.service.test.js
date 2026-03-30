@@ -12,6 +12,9 @@ describe("searchByQuery", () => {
     const response = await searchByQuery("cardio");
     expect(response.error).toBe("");
     expect(response.results.length).toBeGreaterThan(0);
+
+    const serviceResult = response.results.find((result) => result.type === "service");
+    expect(serviceResult?.href).toMatch(/^#service-/);
   });
 
   it("returns key page matches", async () => {
@@ -19,7 +22,7 @@ describe("searchByQuery", () => {
     expect(response.error).toBe("");
 
     const hasHoursPage = response.results.some(
-      (result) => result.type === "page" && result.id === "page-hours",
+      (result) => result.type === "page" && result.id === "page-hours" && result.href === "#hours",
     );
 
     expect(hasHoursPage).toBe(true);

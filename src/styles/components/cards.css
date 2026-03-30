@@ -25,3 +25,7 @@
   margin-top: var(--md2-space-2);
   font: var(--md2-typography-label);
 }
+
+.card__action {
+  margin-top: var(--md2-space-2);
+}

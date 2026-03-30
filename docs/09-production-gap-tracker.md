@@ -14,7 +14,6 @@ When an item is completed, remove it from this file.
 - [ ] Build real availability engine from working-hours rules (including break windows and per-doctor schedule validation).
 - [ ] Replace static catalog arrays with Firestore-backed repositories for services, doctors, and working hours.
 - [ ] Add patient appointment history and self-service cancellation/reschedule flows.
-- [ ] Upgrade search results with direct actionable navigation to exact content anchors/entities.
 
 ## Security and Compliance Remaining
 

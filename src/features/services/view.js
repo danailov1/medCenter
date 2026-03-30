@@ -22,7 +22,7 @@ export function renderServiceCards(rootElement, services) {
   rootElement.innerHTML = services
     .map(
       (service) => `
-      <article class="card" aria-label="${service.name}">
+      <article class="card" id="service-${service.id}" aria-label="${service.name}">
         <p class="card__tag">${service.category}</p>
         <h3>${service.name}</h3>
         <p>${service.description}</p>
