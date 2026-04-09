@@ -799,6 +799,12 @@ function getPortalViewsForRole(role) {
 }
 
 function renderHeaderActions(authState) {
+  if (authState.status === "loading") {
+    elements.headerSessionActions.classList.remove("site-header__actions--session");
+    elements.headerSessionActions.innerHTML = "";
+    return;
+  }
+
   elements.headerSessionActions.classList.toggle("site-header__actions--session", authState.isAuthenticated);
   if (authState.isAuthenticated) {
     elements.headerSessionActions.innerHTML = `
@@ -885,13 +891,20 @@ function renderAppShell(authState) {
   state.authState = authState;
   renderHeaderActions(authState);
   renderAuthBadge(authState);
+  const isAuthLoading = authState.status === "loading";
   elements.siteHeader.classList.toggle("site-header--portal", authState.isAuthenticated);
   elements.siteNav.classList.toggle("site-nav--portal", authState.isAuthenticated);
-  elements.siteMenuToggle.hidden = authState.isAuthenticated;
-  elements.siteNav.hidden = false;
-  elements.publicZone.hidden = authState.isAuthenticated;
-  elements.portalZone.hidden = !authState.isAuthenticated;
+  elements.siteMenuToggle.hidden = authState.isAuthenticated || isAuthLoading;
+  elements.siteNav.hidden = isAuthLoading;
+  elements.publicZone.hidden = isAuthLoading || authState.isAuthenticated;
+  elements.portalZone.hidden = isAuthLoading || !authState.isAuthenticated;
   closeMobileMenu();
+  if (isAuthLoading) {
+    renderPortalSummary([], "");
+    setFeedback(elements.portalFeedback, "", true);
+    return;
+  }
+
   if (authState.isAuthenticated) {
     renderPortalChrome(authState);
     return;
@@ -2215,13 +2228,58 @@ function bindEvents() {
 
 async function bootstrap() {
   let localeSubscriptionInitialized = false;
+  let initialAuthResolved = false;
+  let resolveInitialAuthState;
+  let previousAuthState = state.authState;
+  const initialAuthStateReady = new Promise((resolve) => {
+    resolveInitialAuthState = resolve;
+  });
   setTheme(state.activeTheme);
   applyStaticTranslations();
   updateLocalizedSearchShortcuts();
   bindEvents();
   initializePublicNav();
   setAuthTab(state.activeAuthTab);
-  await loadPublicData();
+  subscribeAuthState(async (authState) => {
+    const wasAuthenticated = previousAuthState.isAuthenticated;
+    previousAuthState = authState;
+    renderAppShell(authState);
+    if (authState.status === "loading") {
+      return;
+    }
+
+    if (!initialAuthResolved) {
+      initialAuthResolved = true;
+      resolveInitialAuthState(authState);
+    }
+
+    if (authState.isAuthenticated) {
+      try {
+        await refreshPortalData();
+      } catch (error) {
+        console.error("Failed to refresh portal data", error);
+        const message = t("feedback.portalLoadFailed");
+        setFeedback(elements.portalFeedback, message, false);
+        notifyAction(message, false);
+      }
+      return;
+    }
+
+    if (!wasAuthenticated) {
+      return;
+    }
+
+    try {
+      await loadPublicData();
+    } catch (error) {
+      console.error("Failed to reload public data", error);
+      notifyAction(t("feedback.bootstrapFailed"), false);
+    }
+  });
+  const initialAuthState = await initialAuthStateReady;
+  if (!initialAuthState.isAuthenticated) {
+    await loadPublicData();
+  }
   subscribeLocale(async () => {
     applyStaticTranslations();
     if (!localeSubscriptionInitialized) {
@@ -2238,19 +2296,6 @@ async function bootstrap() {
     await loadPublicData();
     if (String(elements.searchInput.value || "").trim()) {
       await executeSearch(elements.searchInput.value);
-    }
-  });
-  subscribeAuthState(async (authState) => {
-    renderAppShell(authState);
-    if (authState.isAuthenticated) {
-      try {
-        await refreshPortalData();
-      } catch (error) {
-        console.error("Failed to refresh portal data", error);
-        const message = t("feedback.portalLoadFailed");
-        setFeedback(elements.portalFeedback, message, false);
-        notifyAction(message, false);
-      }
     }
   });
 }

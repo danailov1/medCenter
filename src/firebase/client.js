@@ -1,11 +1,22 @@
 import { appEnvironment } from "../config/environment.js";
 import { initializeApp } from "firebase/app";
-import { connectAuthEmulator, inMemoryPersistence, initializeAuth } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  connectAuthEmulator,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from "firebase/auth";
 import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 
 let firebaseClient = null;
 let firestoreEmulatorConnected = false;
 let authEmulatorConnected = false;
+const AUTH_PERSISTENCE_LAYERS = [
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+];
 
 function readEnvValue(name) {
   const value = import.meta.env[name];
@@ -49,7 +60,7 @@ function connectAuthToEmulatorIfConfigured(auth) {
 function createFirebaseClient() {
   const app = initializeApp(appEnvironment.firebaseConfig);
   const auth = initializeAuth(app, {
-    persistence: inMemoryPersistence,
+    persistence: AUTH_PERSISTENCE_LAYERS,
   });
   const db = getFirestore(app);
   connectAuthToEmulatorIfConfigured(auth);
