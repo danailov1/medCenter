@@ -15,10 +15,7 @@ const hasFirebaseConfig = Boolean(
 );
 
 const explicitFirebaseToggle = String(import.meta.env.VITE_USE_FIREBASE || "").toLowerCase();
-const isTestRuntime = import.meta.env.MODE === "test" || Boolean(import.meta.env.VITEST);
-const useFirebase = explicitFirebaseToggle
-  ? explicitFirebaseToggle === "true"
-  : (isTestRuntime ? false : hasFirebaseConfig);
+const useFirebase = explicitFirebaseToggle === "false" ? false : hasFirebaseConfig;
 
 export const appEnvironment = {
   useFirebase,

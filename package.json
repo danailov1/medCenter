@@ -9,12 +9,20 @@
     "preview": "vite preview",
     "test:unit": "vitest run --root . tests/unit tests/integration",
     "test:rules:emulator": "vitest run --root . tests/security",
-    "test:rules": "firebase emulators:exec --project dev --only firestore \"npm run test:rules:emulator\"",
-    "test:e2e": "playwright test",
-    "test:ci": "npm run lint && npm run test:unit && npm run test:rules && npm run test:e2e",
-    "lint": "eslint ."
+    "test:rules": "CI=true firebase emulators:exec --project dev --only firestore \"npm run test:rules:emulator\"",
+    "test:e2e": "CI=true firebase emulators:exec --project medical-center-dev --only auth,firestore \"node tests/e2e/seed-firebase.mjs && SERVER_CMD='VITE_USE_FIREBASE=true VITE_FIREBASE_PROJECT_ID=medical-center-dev VITE_FIREBASE_EMULATOR_HOST=127.0.0.1 VITE_FIREBASE_EMULATOR_PORT=8080 VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1 VITE_FIREBASE_AUTH_EMULATOR_PORT=9099 npm run dev -- --host 127.0.0.1 --port 5173' SERVER_URL='http://127.0.0.1:5173' TEST_CMD='playwright test' node scripts/run-with-vite-server.mjs\"",
+    "test:e2e:firebase": "CI=true firebase emulators:exec --project medical-center-dev --only auth,firestore \"node tests/e2e/seed-firebase.mjs && SERVER_CMD='VITE_USE_FIREBASE=true VITE_FIREBASE_PROJECT_ID=medical-center-dev VITE_FIREBASE_EMULATOR_HOST=127.0.0.1 VITE_FIREBASE_EMULATOR_PORT=8080 VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1 VITE_FIREBASE_AUTH_EMULATOR_PORT=9099 npm run dev -- --host 127.0.0.1 --port 5173' SERVER_URL='http://127.0.0.1:5173' TEST_CMD='playwright test --config playwright.firebase.config.js booking.firebase.spec.js' node scripts/run-with-vite-server.mjs\"",
+    "test:a11y": "CI=true firebase emulators:exec --project medical-center-dev --only auth,firestore \"node tests/e2e/seed-firebase.mjs && SERVER_CMD='VITE_USE_FIREBASE=true VITE_FIREBASE_PROJECT_ID=medical-center-dev VITE_FIREBASE_EMULATOR_HOST=127.0.0.1 VITE_FIREBASE_EMULATOR_PORT=8080 VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1 VITE_FIREBASE_AUTH_EMULATOR_PORT=9099 npm run dev -- --host 127.0.0.1 --port 5173' SERVER_URL='http://127.0.0.1:5173' TEST_CMD='playwright test --config playwright.firebase.config.js a11y.spec.js' node scripts/run-with-vite-server.mjs\"",
+    "test:perf": "CI=true firebase emulators:exec --project medical-center-dev --only auth,firestore \"node tests/e2e/seed-firebase.mjs && SERVER_CMD='VITE_USE_FIREBASE=true VITE_FIREBASE_PROJECT_ID=medical-center-dev VITE_FIREBASE_EMULATOR_HOST=127.0.0.1 VITE_FIREBASE_EMULATOR_PORT=8080 VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1 VITE_FIREBASE_AUTH_EMULATOR_PORT=9099 npm run dev -- --host 127.0.0.1 --port 5173' SERVER_URL='http://127.0.0.1:5173' TEST_CMD='playwright test --config playwright.firebase.config.js performance.spec.js' node scripts/run-with-vite-server.mjs\"",
+    "test:ci": "npm run lint && npm run test:unit && npm run test:rules && npm run test:e2e && npm run test:e2e:firebase && npm run test:a11y && npm run test:perf",
+    "lint": "eslint .",
+    "retention:cleanup": "node scripts/appointments-retention-cleanup.mjs",
+    "retention:cleanup:apply": "RETENTION_DRY_RUN=false node scripts/appointments-retention-cleanup.mjs",
+    "seed:content": "node scripts/firebase-seed-content.mjs",
+    "seed:content:apply": "SEED_APPLY=true node scripts/firebase-seed-content.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
     "@firebase/rules-unit-testing": "^5.0.0",
     "@playwright/test": "^1.55.0",
     "eslint": "^9.35.0",
@@ -23,6 +31,7 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "firebase": "^12.11.0"
+    "firebase": "^12.11.0",
+    "firebase-admin": "^13.7.0"
   }
 }

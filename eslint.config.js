@@ -8,9 +8,13 @@ export default [
       globals: {
         document: "readonly",
         window: "readonly",
-        localStorage: "readonly",
         FormData: "readonly",
         console: "readonly",
+        HTMLElement: "readonly",
+        HTMLButtonElement: "readonly",
+        HTMLInputElement: "readonly",
+        requestAnimationFrame: "readonly",
+        setTimeout: "readonly",
       },
     },
     rules: {

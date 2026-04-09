@@ -1,13 +1,16 @@
+import { t, translateField } from "../../i18n/index.js";
+
 export function renderCategoryFilters(rootElement, categories, activeCategory, onCategoryClick) {
   rootElement.innerHTML = categories
     .map(
-      (category) => `
+      (categoryOption) => `
       <button
-        class="chip ${category === activeCategory ? "chip--active" : ""}"
+        class="chip ${categoryOption.id === activeCategory ? "chip--active" : ""}"
         type="button"
-        data-category="${category}"
+        data-category="${categoryOption.id}"
+        aria-pressed="${categoryOption.id === activeCategory ? "true" : "false"}"
       >
-        ${category === "all" ? "All" : category}
+        ${categoryOption.label}
       </button>
     `,
     )
@@ -19,14 +22,20 @@ export function renderCategoryFilters(rootElement, categories, activeCategory, o
 }
 
 export function renderServiceCards(rootElement, services) {
+  if (!services.length) {
+    rootElement.innerHTML = `<p class="history-empty">${t("services.empty")}</p>`;
+    return;
+  }
+
   rootElement.innerHTML = services
     .map(
       (service) => `
-      <article class="card" id="service-${service.id}" aria-label="${service.name}">
-        <p class="card__tag">${service.category}</p>
-        <h3>${service.name}</h3>
-        <p>${service.description}</p>
-        <p class="card__meta">Duration: ${service.durationMinutes} min</p>
+      <article class="card" id="service-${service.id}" aria-label="${translateField(service, "name")}">
+        <p class="card__tag">${translateField(service, "category")}</p>
+        <h3>${translateField(service, "name")}</h3>
+        <p>${translateField(service, "description")}</p>
+        <p class="card__meta">${t("services.duration", { duration: service.durationMinutes })}</p>
+        <p class="card__meta">${t("services.cardMeta")}</p>
       </article>
     `,
     )

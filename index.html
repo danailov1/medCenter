@@ -6,12 +6,35 @@
     <title>MediCore Center</title>
     <meta
       name="description"
-      content="Medical center website for services, doctors, schedules, and online appointments."
+      content="Role-based medical center portal for patients, doctors, and clinic administrators."
     />
+    <meta name="theme-color" content="#07111d" />
+    <script>
+      (() => {
+        const storageKey = "medicore-theme";
+        const root = document.documentElement;
+        let theme = "dark";
+
+        try {
+          const storedTheme = String(window.localStorage.getItem(storageKey) || "").trim().toLowerCase();
+          if (storedTheme === "light" || storedTheme === "dark") {
+            theme = storedTheme;
+          }
+        } catch {
+          // Ignore storage failures and keep the default theme.
+        }
+
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", theme === "light" ? "#f5f8fc" : "#07111d");
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Merriweather:wght@700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/styles/tokens.css" />
@@ -22,142 +45,707 @@
     <link rel="stylesheet" href="/src/styles/components/form.css" />
     <link rel="stylesheet" href="/src/styles/pages/home.css" />
   </head>
-  <body>
-    <header class="top-app-bar" role="banner">
-      <div class="container top-app-bar__inner">
-        <p class="brand">MediCore Center</p>
-        <nav class="top-nav" aria-label="Primary">
-          <a href="#services">Services</a>
-          <a href="#doctors">Doctors</a>
-          <a href="#hours">Hours</a>
-          <a href="#booking" class="cta-link">Book</a>
-        </nav>
+  <body id="top">
+    <a class="skip-link" href="#main-content" data-i18n="nav.skip">Skip to main content</a>
+    <header class="site-header" role="banner">
+      <div class="container site-header__inner">
+        <a class="brand" href="#top">MediCore Center</a>
+        <button
+          class="site-menu-toggle"
+          id="site-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-menu"
+          aria-label="Open navigation menu"
+          data-i18n-aria-label="nav.menuOpenAria"
+        >
+          <span class="site-menu-toggle__box" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span class="site-menu-toggle__label" data-i18n="common.menu">Menu</span>
+        </button>
+        <div class="site-header__nav-group">
+          <nav class="site-nav" id="site-menu" aria-label="Primary" data-i18n-aria-label="nav.primaryLabel">
+            <div class="site-nav__links">
+              <a href="#home" data-i18n="nav.home">Home</a>
+              <a href="#doctors" data-i18n="nav.doctors">Doctors</a>
+              <a href="#services" data-i18n="nav.services">Services</a>
+              <a href="#hours" data-i18n="nav.hours">Hours</a>
+              <a href="#auth" data-i18n="nav.signIn">Sign In</a>
+            </div>
+            <div class="site-nav__utilities">
+              <button
+                id="theme-toggle"
+                class="site-utility-toggle site-theme-toggle"
+                type="button"
+                data-theme-toggle
+                aria-label="Switch to light theme"
+                aria-pressed="true"
+              >
+                <span id="theme-toggle-label" data-theme-toggle-label>Dark</span>
+              </button>
+              <button
+                id="language-toggle"
+                class="site-utility-toggle site-language-toggle"
+                type="button"
+                data-language-toggle
+                aria-label="Switch site language to Bulgarian"
+                data-i18n-aria-label="nav.languageToggleAria"
+              >
+                <span data-i18n="nav.languageToggle">БГ</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+        <div class="site-header__actions" id="header-session-actions">
+          <button class="button button--ghost" type="button" data-open-auth="patient-login" data-i18n="header.patientSignIn">
+            Patient Sign In
+          </button>
+          <button class="button button--primary" type="button" data-open-auth="patient-register" data-i18n="header.register">
+            Register
+          </button>
+        </div>
       </div>
     </header>
 
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="container hero__grid">
-          <div>
-            <h1 id="hero-title">Care that listens first.</h1>
-            <p>
-              Explore services, meet specialists, and reserve your appointment in under two minutes.
-            </p>
-            <a class="button button--primary" href="#booking">Book Appointment</a>
+    <main id="main-content">
+      <div id="public-zone">
+        <section class="hero-section" id="home" aria-labelledby="hero-title">
+          <div class="container hero-section__grid">
+            <div class="hero-copy">
+              <p class="eyebrow" data-i18n="home.eyebrow">Public Landing</p>
+              <h1 id="hero-title" data-i18n="home.title">See doctors, services, and next steps before you sign in.</h1>
+              <p class="hero-copy__lead" data-i18n="home.lead">
+                Patients register once and manage appointments in a focused portal. Doctors and clinic
+                administrators sign in through a separate staff path with centrally managed access.
+              </p>
+              <div class="hero-actions">
+                <button class="button button--primary" type="button" data-open-auth="patient-register" data-i18n="home.patientAction">
+                  Register As Patient
+                </button>
+                <button class="button button--soft" type="button" data-open-auth="staff-login" data-i18n="home.staffAction">
+                  Staff Sign In
+                </button>
+              </div>
+              <div class="hero-metrics" id="trust-metrics"></div>
+              <div class="hero-highlights" aria-label="Care journeys" data-i18n-aria-label="home.journeysAria">
+                <article class="journey-card">
+                  <p class="card__tag" data-i18n="home.patientTag">Patient flow</p>
+                  <h2 data-i18n="home.patientTitle">Explore, register, and book without guesswork.</h2>
+                  <p data-i18n="home.patientBody">Public information stays open, while booking and profile tasks stay inside one patient workspace.</p>
+                </article>
+                <article class="journey-card">
+                  <p class="card__tag" data-i18n="home.doctorTag">Doctor flow</p>
+                  <h2 data-i18n="home.doctorTitle">Own schedules and queue decisions from one place.</h2>
+                  <p data-i18n="home.doctorBody">Doctors manage recurring hours, exception days, and request triage without shared access.</p>
+                </article>
+                <article class="journey-card">
+                  <p class="card__tag" data-i18n="home.operationsTag">Operations flow</p>
+                  <h2 data-i18n="home.operationsTitle">Control staff, profiles, and policy centrally.</h2>
+                  <p data-i18n="home.operationsBody">Super admin tools keep the clinic catalog, access rights, and audit trail aligned.</p>
+                </article>
+              </div>
+            </div>
+
+            <aside class="hero-panel" aria-label="Clinic snapshot" data-i18n-aria-label="home.snapshotAria">
+              <p class="eyebrow" data-i18n="home.snapshotEyebrow">Clinic Snapshot</p>
+              <div id="clinic-snapshot"></div>
+              <div class="trust-list">
+                <div>
+                  <p class="trust-list__label" data-i18n="home.patientTrackLabel">Patient track</p>
+                  <p class="trust-list__value" data-i18n="home.patientTrackBody">Register, book, and manage your timeline in one portal.</p>
+                </div>
+                <div>
+                  <p class="trust-list__label" data-i18n="home.doctorTrackLabel">Doctor track</p>
+                  <p class="trust-list__value" data-i18n="home.doctorTrackBody">Maintain schedule templates and process requests without shared keys.</p>
+                </div>
+                <div>
+                  <p class="trust-list__label" data-i18n="home.operationsTrackLabel">Operations track</p>
+                  <p class="trust-list__value" data-i18n="home.operationsTrackBody">Super admin controls access, doctor profiles, and audit history.</p>
+                </div>
+              </div>
+            </aside>
           </div>
-          <aside class="hero-panel" aria-label="Today at clinic">
-            <h2>Today</h2>
-            <p><strong>Open:</strong> 08:00 - 18:30</p>
-            <p><strong>Urgent line:</strong> +359 888 123 456</p>
-            <p class="tone">Fast intake. Calm space. Experienced team.</p>
-          </aside>
-        </div>
-      </section>
+        </section>
 
-      <section class="section" id="search" aria-labelledby="search-title">
-        <div class="container">
-          <h2 id="search-title">Search</h2>
-          <form id="search-form" class="search-form" novalidate>
-            <label for="search-input">Find service or doctor</label>
-            <div class="search-row">
-              <input id="search-input" name="query" type="search" required minlength="2" />
-              <button class="button button--primary" type="submit">Search</button>
+        <section class="section section--surface" id="auth" aria-labelledby="auth-title">
+          <div class="container auth-entry">
+            <div class="section-heading">
+              <p class="eyebrow" data-i18n="auth.eyebrow">Access</p>
+              <h2 id="auth-title" data-i18n="auth.title">Choose the correct entry point</h2>
+              <p class="section-lead" data-i18n="auth.lead">
+                Public visitors explore first. Patients register or sign in. Doctors and super admins use managed staff credentials.
+              </p>
             </div>
-            <p id="search-error" class="field-error" aria-live="polite"></p>
-          </form>
-          <div id="search-results" class="results-grid" aria-live="polite"></div>
-        </div>
-      </section>
 
-      <section class="section" id="services" aria-labelledby="services-title">
-        <div class="container">
-          <h2 id="services-title">Services</h2>
-          <div id="service-filters" class="chips" role="group" aria-label="Service categories"></div>
-          <div id="services-list" class="cards-grid"></div>
-        </div>
-      </section>
+            <div class="auth-entry__grid">
+              <aside class="auth-entry__aside">
+                <div class="info-card">
+                  <p class="card__tag" data-i18n="auth.whyChangedTag">Why this changed</p>
+                  <h3 data-i18n="auth.whyChangedTitle">Roles now match clinic reality</h3>
+                  <p data-i18n="auth.whyChangedBody">
+                    Patients self-register. Doctors no longer unlock privileged tools with a shared key. Super admin controls staff lifecycle.
+                  </p>
+                </div>
+                <div class="info-card">
+                  <p class="card__tag" data-i18n="auth.currentSessionTag">Current session</p>
+                  <p id="auth-badge" class="session-badge">PUBLIC: Visitor</p>
+                  <p id="auth-guidance" class="muted-copy" data-i18n="auth.publicGuidance">
+                    Register as a patient or sign in with a managed role to open the appropriate portal.
+                  </p>
+                </div>
+              </aside>
 
-      <section class="section" id="doctors" aria-labelledby="doctors-title">
-        <div class="container">
-          <h2 id="doctors-title">Doctors</h2>
-          <div id="doctors-list" class="cards-grid"></div>
-        </div>
-      </section>
+              <div class="auth-panel">
+                <div class="auth-tabs" aria-label="Authentication paths" data-i18n-aria-label="auth.tabsAria">
+                  <button class="auth-tab auth-tab--active" type="button" data-auth-tab="patient-register" data-i18n="auth.tabs.patientRegister">
+                    Patient Register
+                  </button>
+                  <button class="auth-tab" type="button" data-auth-tab="patient-login" data-i18n="auth.tabs.patientLogin">
+                    Patient Sign In
+                  </button>
+                  <button class="auth-tab" type="button" data-auth-tab="staff-login" data-i18n="auth.tabs.staffLogin">
+                    Staff Sign In
+                  </button>
+                </div>
 
-      <section class="section hours" id="hours" aria-labelledby="hours-title">
-        <div class="container">
-          <h2 id="hours-title">Working Hours</h2>
-          <div id="hours-list" class="hours-grid"></div>
-        </div>
-      </section>
+                <form id="patient-register-form" class="panel-form" novalidate>
+                  <h3 data-i18n="auth.registerTitle">Create patient account</h3>
+                  <p class="panel-form__intro" data-i18n="auth.registerIntro">
+                    Create your profile once, then manage bookings and reminders without re-entering details.
+                  </p>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="auth.fullName">Full Name</span>
+                      <input name="fullName" minlength="2" autocomplete="name" required />
+                    </label>
+                    <label>
+                      <span data-i18n="auth.phone">Phone</span>
+                      <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+359..." />
+                    </label>
+                  </div>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="auth.email">Email</span>
+                      <input name="email" type="email" autocomplete="email" required />
+                    </label>
+                    <label>
+                      <span data-i18n="auth.password">Password</span>
+                      <input name="password" type="password" minlength="6" autocomplete="new-password" required />
+                    </label>
+                  </div>
+                  <button class="button button--primary" type="submit" data-i18n="auth.createAccount">Create Patient Account</button>
+                </form>
 
-      <section class="section" id="booking" aria-labelledby="booking-title">
-        <div class="container">
-          <h2 id="booking-title">Book Appointment</h2>
-          <form id="booking-form" class="booking-form" novalidate>
-            <div class="field-grid">
-              <label>
-                Full Name
-                <input name="patientName" required minlength="2" />
-                <span class="field-error" data-field-error="patientName" aria-live="polite"></span>
-              </label>
-              <label>
-                Contact (email or phone)
-                <input name="patientContact" required minlength="5" />
-                <span class="field-error" data-field-error="patientContact" aria-live="polite"></span>
-              </label>
+                <form id="patient-login-form" class="panel-form" novalidate hidden>
+                  <h3 data-i18n="auth.loginTitle">Return to patient portal</h3>
+                  <p class="panel-form__intro" data-i18n="auth.loginIntro">
+                    Sign in to see upcoming visits, request changes, and keep your profile current.
+                  </p>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="auth.email">Email</span>
+                      <input name="email" type="email" autocomplete="email" required />
+                    </label>
+                    <label>
+                      <span data-i18n="auth.password">Password</span>
+                      <input name="password" type="password" minlength="6" autocomplete="current-password" required />
+                    </label>
+                  </div>
+                  <button class="button button--primary" type="submit" data-i18n="auth.signInPatient">Sign In As Patient</button>
+                </form>
+
+                <form id="staff-login-form" class="panel-form" novalidate hidden>
+                  <h3 data-i18n="auth.staffTitle">Doctor / super admin sign-in</h3>
+                  <p class="panel-form__intro" data-i18n="auth.staffIntro">
+                    Managed staff accounts only. Use the credentials issued and maintained by clinic operations.
+                  </p>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="auth.staffEmail">Staff Email</span>
+                      <input name="email" type="email" autocomplete="email" required />
+                    </label>
+                    <label>
+                      <span data-i18n="auth.password">Password</span>
+                      <input name="password" type="password" minlength="6" autocomplete="current-password" required />
+                    </label>
+                  </div>
+                  <button class="button button--primary" type="submit" data-i18n="auth.signInStaff">Sign In As Staff</button>
+                </form>
+
+                <p id="auth-feedback" class="inline-feedback" aria-live="polite"></p>
+              </div>
             </div>
-            <div class="field-grid">
-              <label>
-                Service
-                <select name="serviceId" required></select>
-                <span class="field-error" data-field-error="serviceId" aria-live="polite"></span>
-              </label>
-              <label>
-                Doctor
-                <select name="doctorId" required></select>
-                <span class="field-error" data-field-error="doctorId" aria-live="polite"></span>
-              </label>
+          </div>
+        </section>
+
+        <section class="section" id="search" aria-labelledby="search-title">
+          <div class="container">
+            <div class="section-heading section-heading--compact">
+              <p class="eyebrow" data-i18n="search.eyebrow">Explore</p>
+              <h2 id="search-title" data-i18n="search.title">Search the clinic offer</h2>
+              <p class="section-lead" data-i18n="search.lead">Jump directly to doctors, services, working hours, or access points from one search field.</p>
             </div>
-            <div class="field-grid">
-              <label>
-                Date
-                <input name="date" type="date" required />
-                <span class="field-error" data-field-error="date" aria-live="polite"></span>
-              </label>
-              <label>
-                Time
-                <input name="time" type="time" required />
-                <span class="field-error" data-field-error="time" aria-live="polite"></span>
-              </label>
+            <form id="search-form" class="search-form" novalidate>
+              <label for="search-input" data-i18n="search.label">Find services, doctors, or entry points</label>
+              <div class="search-row">
+                <input
+                  id="search-input"
+                  name="query"
+                  type="search"
+                  required
+                  minlength="2"
+                  placeholder="Try cardiology, pediatrics, working hours"
+                  data-i18n-placeholder="search.placeholder"
+                />
+                <button class="button button--primary" type="submit" data-i18n="search.submit">Search</button>
+              </div>
+              <p id="search-error" class="field-error" aria-live="polite"></p>
+            </form>
+            <div class="search-shortcuts" role="group" aria-label="Popular searches" data-i18n-aria-label="search.shortcutsAria">
+              <button class="chip chip--shortcut" type="button" data-search-shortcut-key="search.shortcutCardiology" data-i18n="search.shortcutCardiology">Cardiology</button>
+              <button class="chip chip--shortcut" type="button" data-search-shortcut-key="search.shortcutPediatrics" data-i18n="search.shortcutPediatrics">Pediatrics</button>
+              <button class="chip chip--shortcut" type="button" data-search-shortcut-key="search.shortcutDermatology" data-i18n="search.shortcutDermatology">Dermatology</button>
+              <button class="chip chip--shortcut" type="button" data-search-shortcut-key="search.shortcutHours" data-i18n="search.shortcutHours">Working hours</button>
             </div>
-            <p class="privacy-notice">
-              Privacy notice: we use your contact details only to process this appointment request.
+            <p id="search-summary" class="search-summary" aria-live="polite">
+              Search across public pages, doctors, and services.
             </p>
-            <label>
-              Human check (type 8)
-              <input name="humanCheck" inputmode="numeric" autocomplete="off" required />
-              <span class="field-error" data-field-error="humanCheck" aria-live="polite"></span>
-            </label>
-            <div class="bot-trap" aria-hidden="true">
-              <label for="booking-website">Website</label>
-              <input id="booking-website" name="website" tabindex="-1" autocomplete="off" />
+            <div id="search-results" class="results-grid" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="section" id="doctors" aria-labelledby="doctors-title">
+          <div class="container">
+            <div class="section-heading">
+              <p class="eyebrow" data-i18n="doctors.eyebrow">Doctors</p>
+              <h2 id="doctors-title" data-i18n="doctors.title">Meet the active care team</h2>
             </div>
-            <label class="consent-field" for="booking-consent">
-              <input id="booking-consent" name="consentAccepted" type="checkbox" value="on" required />
-              <span>I have read the privacy notice and consent to processing my booking data.</span>
-            </label>
-            <span class="field-error" data-field-error="consentAccepted" aria-live="polite"></span>
-            <button type="submit" class="button button--primary">Send Request</button>
-            <p id="booking-feedback" class="booking-feedback" aria-live="polite"></p>
-          </form>
+            <div id="doctors-list" class="cards-grid"></div>
+          </div>
+        </section>
+
+        <section class="section section--surface" id="services" aria-labelledby="services-title">
+          <div class="container">
+            <div class="section-heading">
+              <p class="eyebrow" data-i18n="services.eyebrow">Services</p>
+              <h2 id="services-title" data-i18n="services.title">What patients can book</h2>
+            </div>
+            <div id="service-filters" class="chips" role="group" aria-label="Service categories" data-i18n-aria-label="services.filterAria"></div>
+            <div id="services-list" class="cards-grid"></div>
+          </div>
+        </section>
+
+        <section class="section" id="hours" aria-labelledby="hours-title">
+          <div class="container">
+            <div class="section-heading">
+              <p class="eyebrow" data-i18n="doctors.sectionEyebrow">Hours</p>
+              <h2 id="hours-title" data-i18n="doctors.sectionTitle">Clinic and doctor availability overview</h2>
+            </div>
+            <div id="hours-list" class="hours-grid"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="portal-shell" id="portal-zone" hidden aria-labelledby="portal-title">
+        <div class="container portal-shell__grid">
+          <aside class="portal-sidebar" aria-label="Role navigation" data-i18n-aria-label="portal.navAria">
+            <div class="portal-sidebar__identity">
+              <p class="eyebrow" data-i18n="portal.sidebarEyebrow">Portal</p>
+              <h2 id="portal-title" data-i18n="portal.sidebarTitle">Role workspace</h2>
+              <p id="portal-identity" class="portal-sidebar__name"></p>
+              <p id="portal-subtitle" class="muted-copy"></p>
+            </div>
+            <nav id="portal-nav" class="portal-nav" aria-label="Portal" data-i18n-aria-label="portal.navAria"></nav>
+            <button id="sign-out-button" class="button button--ghost" type="button" data-i18n="portal.signOut">Sign Out</button>
+          </aside>
+
+          <div class="portal-main">
+            <header class="portal-header">
+              <div class="portal-header__top">
+                <div class="portal-header__intro">
+                  <p class="eyebrow" data-i18n="portal.headerEyebrow">Role-based workspace</p>
+                  <h2 id="portal-heading" data-i18n="portal.defaultHeading">Dashboard</h2>
+                </div>
+                <p id="portal-feedback" class="inline-feedback inline-feedback--quiet" aria-live="polite"></p>
+              </div>
+              <p id="portal-guidance" class="muted-copy portal-guidance"></p>
+              <div id="portal-summary" class="portal-summary" aria-live="polite"></div>
+            </header>
+
+            <section class="portal-view" data-portal-view="patient-dashboard" hidden>
+              <div class="portal-grid portal-grid--two">
+                <article class="info-card">
+                  <p class="card__tag" data-i18n="portal.nextAppointmentTag">Next appointment</p>
+                  <div id="patient-next-appointment"></div>
+                </article>
+                <article class="info-card">
+                  <p class="card__tag" data-i18n="portal.statusTimelineTag">Status timeline</p>
+                  <div id="patient-status-timeline"></div>
+                </article>
+              </div>
+            </section>
+
+            <section class="portal-view" data-portal-view="patient-booking" hidden>
+              <div class="portal-grid portal-grid--two">
+                <form id="booking-form" class="panel-form" novalidate>
+                  <h3 data-i18n="portal.bookingTitle">Book appointment</h3>
+                  <p class="panel-form__intro" data-i18n="portal.bookingIntro">
+                    Choose a service, doctor, and preferred slot. Requests remain pending until clinic staff confirms them.
+                  </p>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="portal.patientName">Patient Name</span>
+                      <input name="patientName" autocomplete="name" required minlength="2" />
+                      <span class="field-error" data-field-error="patientName" aria-live="polite"></span>
+                    </label>
+                    <label>
+                      <span data-i18n="portal.patientContact">Contact</span>
+                      <input name="patientContact" autocomplete="email" required minlength="5" />
+                      <span class="field-error" data-field-error="patientContact" aria-live="polite"></span>
+                    </label>
+                  </div>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="portal.service">Service</span>
+                      <select name="serviceId" required></select>
+                      <span class="field-error" data-field-error="serviceId" aria-live="polite"></span>
+                    </label>
+                    <label>
+                      <span data-i18n="portal.doctor">Doctor</span>
+                      <select name="doctorId" required></select>
+                      <span class="field-error" data-field-error="doctorId" aria-live="polite"></span>
+                    </label>
+                  </div>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="portal.date">Date</span>
+                      <input name="date" type="date" required />
+                      <span class="field-error" data-field-error="date" aria-live="polite"></span>
+                    </label>
+                    <label>
+                      <span data-i18n="portal.time">Time</span>
+                      <input name="time" type="time" required />
+                      <span class="field-error" data-field-error="time" aria-live="polite"></span>
+                    </label>
+                  </div>
+                  <div class="booking-slot-picker">
+                    <p class="booking-slot-picker__label" data-i18n="portal.suggestedTimesLabel">Suggested valid times</p>
+                    <div id="booking-time-slots" class="chips booking-slot-picker__list" role="group" aria-label="Suggested valid appointment times" data-i18n-aria-label="portal.suggestedTimesAria"></div>
+                    <p id="booking-time-guidance" class="inline-feedback inline-feedback--quiet" aria-live="polite" data-i18n="portal.suggestedTimesHint">
+                      Choose a service, doctor, and date to see suggested valid times.
+                    </p>
+                  </div>
+                  <button type="submit" class="button button--primary" data-i18n="portal.submitBooking">Submit Appointment Request</button>
+                  <p id="booking-feedback" class="inline-feedback" aria-live="polite"></p>
+                </form>
+
+                <article class="info-card">
+                  <p class="card__tag" data-i18n="portal.bookingPolicyTag">Booking policy</p>
+                  <div id="booking-policy"></div>
+                </article>
+              </div>
+            </section>
+
+            <section class="portal-view" data-portal-view="patient-appointments" hidden>
+              <div class="section-heading section-heading--compact">
+                <p class="eyebrow" data-i18n="portal.patientAppointmentsEyebrow">My appointments</p>
+                <h3 data-i18n="portal.patientAppointmentsTitle">Upcoming and past</h3>
+              </div>
+              <div id="patient-appointments-list" class="history-grid"></div>
+            </section>
+
+            <section class="portal-view" data-portal-view="patient-profile" hidden>
+              <form id="patient-profile-form" class="panel-form" novalidate>
+                <h3 data-i18n="portal.patientProfileTitle">Patient profile</h3>
+                <p class="panel-form__intro" data-i18n="portal.patientProfileIntro">
+                  Keep your reminder contact accurate so appointment updates reach the right number.
+                </p>
+                <div class="field-grid">
+                  <label>
+                    <span data-i18n="auth.fullName">Full Name</span>
+                    <input name="fullName" autocomplete="name" required minlength="2" />
+                  </label>
+                  <label>
+                    <span data-i18n="auth.phone">Phone</span>
+                    <input name="phone" type="tel" inputmode="tel" autocomplete="tel" />
+                  </label>
+                </div>
+                <label class="consent-field" for="profile-reminders">
+                  <input id="profile-reminders" name="consentToReminders" type="checkbox" value="on" />
+                  <span data-i18n="portal.patientProfileConsent">I want appointment reminder contact on this profile.</span>
+                </label>
+                <button type="submit" class="button button--primary" data-i18n="portal.saveProfile">Save Profile</button>
+                <p id="patient-profile-feedback" class="inline-feedback" aria-live="polite"></p>
+              </form>
+            </section>
+
+            <section class="portal-view" data-portal-view="doctor-dashboard" hidden>
+              <div class="portal-grid portal-grid--three" id="doctor-capacity"></div>
+              <div class="section-heading section-heading--compact">
+                <p class="eyebrow" data-i18n="portal.doctorTodayEyebrow">Today</p>
+                <h3 data-i18n="portal.doctorTodayTitle">Scheduled appointments</h3>
+              </div>
+              <div id="doctor-today-schedule" class="history-grid"></div>
+            </section>
+
+            <section class="portal-view" data-portal-view="doctor-hours" hidden>
+              <div class="portal-grid portal-grid--two">
+                <form id="doctor-hours-form" class="panel-form" novalidate>
+                  <h3 data-i18n="portal.doctorHoursTitle">Weekly template</h3>
+                  <p class="panel-form__intro" data-i18n="portal.doctorHoursIntro">
+                    Set the recurring weekly pattern first. Exception days override this template when needed.
+                  </p>
+                  <div class="weekday-editor" id="doctor-weekly-template"></div>
+                  <button class="button button--primary" type="submit" data-i18n="portal.saveWeeklyTemplate">Save Weekly Template</button>
+                  <p id="doctor-hours-feedback" class="inline-feedback" aria-live="polite"></p>
+                </form>
+
+                <div class="stacked-panel">
+                  <form id="doctor-exception-form" class="panel-form" novalidate>
+                    <h3 data-i18n="portal.exceptionTitle">Add exception day</h3>
+                    <p class="panel-form__intro" data-i18n="portal.exceptionIntro">
+                      Use exception days for leave, adjusted capacity, holidays, or one-off opening windows.
+                    </p>
+                    <div class="field-grid">
+                      <label>
+                        <span data-i18n="portal.date">Date</span>
+                        <input name="date" type="date" required />
+                      </label>
+                      <label>
+                        <span data-i18n="portal.availability">Availability</span>
+                        <select name="availability">
+                          <option value="closed" data-i18n="portal.availabilityClosed">Closed</option>
+                          <option value="custom" data-i18n="portal.availabilityCustom">Custom hours</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="field-grid">
+                      <label>
+                        <span data-i18n="portal.weekdayStart">Start</span>
+                        <input name="startTime" type="time" />
+                      </label>
+                      <label>
+                        <span data-i18n="portal.weekdayEnd">End</span>
+                        <input name="endTime" type="time" />
+                      </label>
+                    </div>
+                    <div class="field-grid">
+                      <label>
+                        <span data-i18n="portal.weekdayBreakStart">Break Start</span>
+                        <input name="breakStart" type="time" />
+                      </label>
+                      <label>
+                        <span data-i18n="portal.weekdayBreakEnd">Break End</span>
+                        <input name="breakEnd" type="time" />
+                      </label>
+                    </div>
+                    <button class="button button--primary" type="submit" data-i18n="portal.addExceptionDay">Add Exception Day</button>
+                    <p id="doctor-exception-feedback" class="inline-feedback" aria-live="polite"></p>
+                  </form>
+
+                  <article class="info-card">
+                    <p class="card__tag" data-i18n="portal.exceptionDaysTag">Exception days</p>
+                    <div id="doctor-exception-list" class="stacked-panel"></div>
+                  </article>
+                </div>
+              </div>
+            </section>
+
+            <section class="portal-view" data-portal-view="doctor-queue" hidden>
+              <div class="section-heading section-heading--compact">
+                <p class="eyebrow" data-i18n="portal.queueEyebrow">Queue</p>
+                <h3 data-i18n="portal.queueTitle">Pending and managed appointment requests</h3>
+              </div>
+              <div id="doctor-queue-list" class="history-grid"></div>
+            </section>
+
+            <section class="portal-view" data-portal-view="admin-dashboard" hidden>
+              <div id="admin-summary-cards" class="portal-grid portal-grid--three"></div>
+            </section>
+
+            <section class="portal-view" data-portal-view="admin-staff" hidden>
+              <div class="portal-grid portal-grid--two">
+                <form id="admin-create-doctor-form" class="panel-form" novalidate>
+                  <h3 data-i18n="portal.adminCreateDoctorTitle">Create doctor account</h3>
+                  <p class="panel-form__intro" data-i18n="portal.adminCreateDoctorIntro">
+                    Provision a managed staff account, then keep its public-facing profile aligned from the admin workspace.
+                  </p>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="auth.fullName">Full Name</span>
+                      <input name="fullName" autocomplete="name" required minlength="2" />
+                    </label>
+                    <label>
+                      <span data-i18n="auth.email">Email</span>
+                      <input name="email" type="email" autocomplete="email" required />
+                    </label>
+                  </div>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="auth.password">Password</span>
+                      <input name="password" type="password" minlength="6" autocomplete="new-password" required />
+                    </label>
+                    <label>
+                      <span data-i18n="portal.specialties">Specialties</span>
+                      <input name="specialties" placeholder="Cardiology, Pediatrics" data-i18n-placeholder="portal.adminSpecialtiesPlaceholder" />
+                    </label>
+                  </div>
+                  <label>
+                    <span data-i18n="portal.bio">Bio</span>
+                    <textarea name="bio" rows="4"></textarea>
+                  </label>
+                  <button class="button button--primary" type="submit" data-i18n="portal.createDoctorAccount">Create Doctor Account</button>
+                  <p id="admin-create-doctor-feedback" class="inline-feedback" aria-live="polite"></p>
+                </form>
+
+                <article class="info-card">
+                  <p class="card__tag" data-i18n="portal.staffDirectoryTag">Staff directory</p>
+                  <div id="admin-staff-list" class="stacked-panel"></div>
+                </article>
+              </div>
+            </section>
+
+            <section class="portal-view" data-portal-view="admin-profiles" hidden>
+              <form id="admin-doctor-profile-form" class="panel-form" novalidate>
+                <h3 data-i18n="portal.providerProfileTitle">Provider profile management</h3>
+                <p class="panel-form__intro" data-i18n="portal.providerProfileIntro">
+                  Update what patients see publicly and tune the daily capacity used for operational planning.
+                </p>
+                <label>
+                  <span data-i18n="portal.doctor">Doctor</span>
+                  <select name="doctorId" required></select>
+                </label>
+                <div class="field-grid">
+                  <label>
+                    <span data-i18n="auth.fullName">Full Name</span>
+                    <input name="fullName" required minlength="2" />
+                  </label>
+                  <label>
+                    <span data-i18n="portal.dailyCapacity">Daily Capacity</span>
+                    <input name="dailyCapacity" type="number" min="1" max="48" />
+                  </label>
+                </div>
+                <label>
+                  <span data-i18n="portal.specialties">Specialties</span>
+                  <input name="specialties" placeholder="Comma separated" data-i18n-placeholder="portal.commaSeparated" />
+                </label>
+                <label>
+                  <span data-i18n="portal.bio">Bio</span>
+                  <textarea name="bio" rows="4"></textarea>
+                </label>
+                <label class="consent-field" for="admin-profile-active">
+                  <input id="admin-profile-active" name="active" type="checkbox" value="on" />
+                  <span data-i18n="portal.doctorActive">Doctor is active for public discovery and booking.</span>
+                </label>
+                <button class="button button--primary" type="submit" data-i18n="portal.saveProviderProfile">Save Provider Profile</button>
+                <p id="admin-doctor-profile-feedback" class="inline-feedback" aria-live="polite"></p>
+              </form>
+            </section>
+
+            <section class="portal-view" data-portal-view="admin-clinic" hidden>
+              <div class="portal-grid portal-grid--two">
+                <form id="admin-service-form" class="panel-form" novalidate>
+                  <h3 data-i18n="portal.servicesCatalogTitle">Services catalog</h3>
+                  <p class="panel-form__intro" data-i18n="portal.servicesCatalogIntro">
+                    Keep the bookable catalog accurate so patients understand scope, duration, and category before booking.
+                  </p>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="portal.serviceId">Service ID</span>
+                      <input name="id" required />
+                    </label>
+                    <label>
+                      <span data-i18n="portal.serviceName">Service Name</span>
+                      <input name="name" required minlength="2" />
+                    </label>
+                  </div>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="portal.category">Category</span>
+                      <input name="category" required />
+                    </label>
+                    <label>
+                      <span data-i18n="portal.durationMinutes">Duration (minutes)</span>
+                      <input name="durationMinutes" type="number" min="5" max="240" required />
+                    </label>
+                  </div>
+                  <label>
+                    <span data-i18n="portal.description">Description</span>
+                    <textarea name="description" rows="4"></textarea>
+                  </label>
+                  <label class="consent-field" for="service-active">
+                    <input id="service-active" name="active" type="checkbox" value="on" checked />
+                    <span data-i18n="portal.serviceVisible">Service is bookable and visible.</span>
+                  </label>
+                  <button class="button button--primary" type="submit" data-i18n="portal.saveService">Save Service</button>
+                  <p id="admin-service-feedback" class="inline-feedback" aria-live="polite"></p>
+                </form>
+
+                <form id="admin-clinic-config-form" class="panel-form" novalidate>
+                  <h3 data-i18n="portal.clinicConfigTitle">Clinic configuration</h3>
+                  <p class="panel-form__intro" data-i18n="portal.clinicConfigIntro">
+                    These settings shape public policy copy, lead times, cancellation windows, and response expectations.
+                  </p>
+                  <label>
+                    <span data-i18n="portal.clinicName">Clinic Name</span>
+                    <input name="clinicName" required minlength="2" />
+                  </label>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="portal.urgentLine">Urgent Line</span>
+                      <input name="urgentLine" />
+                    </label>
+                    <label>
+                      <span data-i18n="portal.receptionHoursLabel">Reception Hours Label</span>
+                      <input name="receptionHoursLabel" />
+                    </label>
+                  </div>
+                  <div class="field-grid">
+                    <label>
+                      <span data-i18n="portal.bookingLeadHours">Booking Lead Hours</span>
+                      <input name="bookingLeadHours" type="number" min="0" max="168" />
+                    </label>
+                    <label>
+                      <span data-i18n="portal.cancellationWindowHours">Cancellation Window Hours</span>
+                      <input name="cancellationWindowHours" type="number" min="0" max="168" />
+                    </label>
+                  </div>
+                  <label>
+                    <span data-i18n="portal.responseTime">Response Time</span>
+                    <input name="averageResponseTime" />
+                  </label>
+                  <label class="consent-field" for="guest-booking-enabled">
+                    <input id="guest-booking-enabled" name="guestBookingEnabled" type="checkbox" value="on" />
+                    <span data-i18n="portal.allowGuestBooking">Allow guest booking without patient account.</span>
+                  </label>
+                  <button class="button button--primary" type="submit" data-i18n="portal.saveClinicConfig">Save Clinic Config</button>
+                  <p id="admin-clinic-config-feedback" class="inline-feedback" aria-live="polite"></p>
+                </form>
+              </div>
+
+              <article class="info-card">
+                <p class="card__tag" data-i18n="portal.currentServicesTag">Current services</p>
+                <div id="admin-services-list" class="cards-grid cards-grid--compact"></div>
+              </article>
+            </section>
+
+            <section class="portal-view" data-portal-view="admin-audit" hidden>
+              <article class="info-card">
+                <p class="card__tag" data-i18n="portal.auditTag">Access and role audit</p>
+                <div id="admin-audit-list" class="stacked-panel"></div>
+              </article>
+            </section>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="footer">
+    <footer class="site-footer">
       <div class="container">
-        <p>MediCore Center</p>
+        <p data-i18n="header.footerBrand">MediCore Center</p>
       </div>
     </footer>
 

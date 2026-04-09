@@ -1,35 +1,284 @@
-.hero {
-  padding: 72px 0 48px;
+.hero-section {
+  padding: calc(var(--space-8) + 2rem) 0 var(--space-8);
 }
 
-.hero__grid {
+.hero-section__grid,
+.auth-entry__grid,
+.portal-shell__grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: var(--md2-space-3);
+  gap: var(--space-6);
+}
+
+.hero-section__grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr);
+  align-items: stretch;
+}
+
+.hero-copy {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.hero-copy h1 {
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  max-width: 13ch;
+}
+
+.hero-copy__lead {
+  max-width: 58ch;
+  color: var(--color-muted);
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+
+.hero-actions,
+.hero-metrics {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.hero-highlights {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.journey-card {
+  background:
+    linear-gradient(180deg, rgba(151, 201, 255, 0.08), rgba(8, 16, 27, 0.92)),
+    rgba(8, 16, 27, 0.84);
+}
+
+.journey-card h2 {
+  font-size: 1.2rem;
+}
+
+.journey-card p:last-child {
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.hero-panel,
+.portal-sidebar {
+  padding: var(--space-5);
+  border-radius: var(--radius-large);
+  background:
+    linear-gradient(180deg, rgba(151, 201, 255, 0.1), rgba(10, 19, 31, 0.94)),
+    rgba(10, 19, 31, 0.88);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-soft);
+}
+
+.hero-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.trust-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.trust-list__label {
+  color: var(--color-brand-strong);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.trust-list__value {
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.auth-entry {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.auth-entry__grid {
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
   align-items: start;
 }
 
-.hero p {
-  margin-bottom: var(--md2-space-2);
+.auth-entry__aside {
+  display: grid;
+  gap: var(--space-4);
 }
 
-.hero-panel .tone {
-  margin-top: var(--md2-space-2);
-  color: var(--md2-color-primary-dark);
+.portal-shell {
+  padding: var(--space-7) 0;
 }
 
-.footer {
-  padding: var(--md2-space-3) 0;
-  border-top: 1px solid rgba(19, 32, 28, 0.1);
-  margin-top: var(--md2-space-4);
+.portal-shell__grid {
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  align-items: start;
 }
 
-@media (max-width: 900px) {
-  .hero {
-    padding-top: var(--md2-space-4);
-  }
+.portal-sidebar {
+  position: sticky;
+  top: 110px;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
 
-  .hero__grid {
+.portal-sidebar__identity {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.portal-sidebar__name {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.portal-main {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
+
+.portal-header {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-5);
+  border-radius: var(--radius-large);
+  background:
+    linear-gradient(180deg, rgba(151, 201, 255, 0.08), rgba(10, 19, 31, 0.94)),
+    rgba(10, 19, 31, 0.88);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-soft);
+}
+
+.portal-header::before {
+  content: "";
+  position: absolute;
+  top: -5rem;
+  right: -4rem;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(151, 201, 255, 0.18) 0%, rgba(151, 201, 255, 0) 72%);
+  pointer-events: none;
+}
+
+.portal-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-header__intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.portal-header__top .inline-feedback {
+  max-width: 24rem;
+  text-align: right;
+  margin: 0;
+}
+
+.portal-view {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.site-footer {
+  padding: var(--space-6) 0;
+  color: var(--color-muted);
+  border-top: 1px solid rgba(159, 184, 214, 0.08);
+}
+
+@media (max-width: 1120px) {
+  .portal-grid--two {
     grid-template-columns: 1fr;
   }
+
+  .portal-grid--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-section__grid,
+  .auth-entry__grid,
+  .portal-shell__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-shell {
+    padding: var(--space-5) 0 var(--space-6);
+  }
+
+  .portal-sidebar {
+    position: static;
+    padding: var(--space-4);
+    gap: var(--space-4);
+    border-radius: var(--radius-medium);
+  }
+
+  .portal-main {
+    gap: var(--space-4);
+  }
+
+  .portal-header {
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .portal-header__top .inline-feedback {
+    max-width: none;
+    text-align: left;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-section {
+    padding: calc(var(--space-7) + 1.5rem) 0 var(--space-7);
+  }
+
+  .portal-shell {
+    padding: var(--space-4) 0 var(--space-6);
+  }
+
+  .portal-grid--three {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-sidebar__identity {
+    gap: var(--space-2);
+  }
+}
+
+:root[data-theme="light"] .journey-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(244, 248, 252, 0.78)),
+    rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme="light"] .hero-panel,
+:root[data-theme="light"] .portal-sidebar {
+  background:
+    linear-gradient(180deg, rgba(0, 94, 184, 0.08), rgba(255, 255, 255, 0.82)),
+    rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme="light"] .portal-header {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 248, 252, 0.8)),
+    rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 14px 30px rgba(21, 53, 88, 0.06);
+}
+
+:root[data-theme="light"] .site-footer {
+  border-top: 1px solid rgba(33, 50, 68, 0.05);
 }

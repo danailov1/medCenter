@@ -1,14 +1,59 @@
 import { appEnvironment } from "../config/environment.js";
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { connectAuthEmulator, inMemoryPersistence, initializeAuth } from "firebase/auth";
+import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 
 let firebaseClient = null;
+let firestoreEmulatorConnected = false;
+let authEmulatorConnected = false;
+
+function readEnvValue(name) {
+  const value = import.meta.env[name];
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function readEmulatorPort() {
+  const rawValue = readEnvValue("VITE_FIREBASE_EMULATOR_PORT");
+  const parsed = Number.parseInt(rawValue, 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 8080;
+}
+
+function readAuthEmulatorPort() {
+  const rawValue = readEnvValue("VITE_FIREBASE_AUTH_EMULATOR_PORT");
+  const parsed = Number.parseInt(rawValue, 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 9099;
+}
+
+function connectFirestoreToEmulatorIfConfigured(db) {
+  const host = readEnvValue("VITE_FIREBASE_EMULATOR_HOST");
+  if (!host || firestoreEmulatorConnected) {
+    return;
+  }
+
+  connectFirestoreEmulator(db, host, readEmulatorPort());
+  firestoreEmulatorConnected = true;
+}
+
+function connectAuthToEmulatorIfConfigured(auth) {
+  const host = readEnvValue("VITE_FIREBASE_AUTH_EMULATOR_HOST");
+  if (!host || authEmulatorConnected) {
+    return;
+  }
+
+  connectAuthEmulator(auth, `http://${host}:${readAuthEmulatorPort()}`, {
+    disableWarnings: true,
+  });
+  authEmulatorConnected = true;
+}
 
 function createFirebaseClient() {
   const app = initializeApp(appEnvironment.firebaseConfig);
-  const auth = getAuth(app);
+  const auth = initializeAuth(app, {
+    persistence: inMemoryPersistence,
+  });
   const db = getFirestore(app);
+  connectAuthToEmulatorIfConfigured(auth);
+  connectFirestoreToEmulatorIfConfigured(db);
 
   return { app, auth, db };
 }

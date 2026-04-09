@@ -1,0 +1,375 @@
+{
+  "metadata": {
+    "seedVersion": "2026-04-bilingual-content"
+  },
+  "clinicConfig": {
+    "clinicName": "MediCore Center",
+    "urgentLine": "+359 888 123 456",
+    "receptionHoursLabel": "Mon-Fri, 08:00-18:30",
+    "guestBookingEnabled": false,
+    "bookingLeadHours": 24,
+    "cancellationWindowHours": 12,
+    "averageResponseTime": "Same-day confirmation before 15:00",
+    "translations": {
+      "bg": {
+        "clinicName": "Медикор Център",
+        "receptionHoursLabel": "Пон-Пет, 08:00-18:30",
+        "averageResponseTime": "Потвърждение в същия ден до 15:00"
+      }
+    }
+  },
+  "users": [
+    {
+      "uid": "seed-admin-1",
+      "role": "super_admin",
+      "status": "active",
+      "email": "admin@medicore.center",
+      "password": "Admin123!",
+      "fullName": "Milena Stoyanova",
+      "phone": "+359 888 987 654",
+      "doctorId": "",
+      "consentToReminders": false
+    },
+    {
+      "uid": "seed-doctor-petrov",
+      "role": "doctor",
+      "status": "active",
+      "email": "ivan.petrov@medicore.center",
+      "password": "Doctor123!",
+      "fullName": "Dr. Ivan Petrov",
+      "phone": "+359 888 101 101",
+      "doctorId": "doc-petrov",
+      "consentToReminders": false
+    },
+    {
+      "uid": "seed-doctor-georgieva",
+      "role": "doctor",
+      "status": "active",
+      "email": "elena.georgieva@medicore.center",
+      "password": "Doctor123!",
+      "fullName": "Dr. Elena Georgieva",
+      "phone": "+359 888 202 202",
+      "doctorId": "doc-georgieva",
+      "consentToReminders": false
+    },
+    {
+      "uid": "seed-doctor-nikolov",
+      "role": "doctor",
+      "status": "active",
+      "email": "martin.nikolov@medicore.center",
+      "password": "Doctor123!",
+      "fullName": "Dr. Martin Nikolov",
+      "phone": "+359 888 303 303",
+      "doctorId": "doc-nikolov",
+      "consentToReminders": false
+    },
+    {
+      "uid": "seed-patient-anna",
+      "role": "patient",
+      "status": "active",
+      "email": "anna.stefanova@medicore.center",
+      "password": "Patient123!",
+      "fullName": "Anna Stefanova",
+      "phone": "+359 888 404 404",
+      "doctorId": "",
+      "consentToReminders": true
+    }
+  ],
+  "services": [
+    {
+      "id": "srv-cardiology-consult",
+      "name": "Cardiology Consultation",
+      "category": "Cardiology",
+      "durationMinutes": 30,
+      "description": "Clinical assessment, ECG interpretation, and a clear cardiovascular follow-up plan.",
+      "active": true,
+      "translations": {
+        "bg": {
+          "name": "Кардиологична консултация",
+          "category": "Кардиология",
+          "description": "Клинична оценка, интерпретация на ЕКГ и ясен план за проследяване на сърдечно-съдовия риск."
+        }
+      }
+    },
+    {
+      "id": "srv-pediatrics-checkup",
+      "name": "Pediatrics Checkup",
+      "category": "Pediatrics",
+      "durationMinutes": 25,
+      "description": "Routine preventive visit focused on growth, vaccination status, and parent guidance.",
+      "active": true,
+      "translations": {
+        "bg": {
+          "name": "Педиатричен преглед",
+          "category": "Педиатрия",
+          "description": "Рутинен профилактичен преглед с акцент върху растежа, имунизациите и насоките към родителите."
+        }
+      }
+    },
+    {
+      "id": "srv-dermatology-screen",
+      "name": "Dermatology Screening",
+      "category": "Dermatology",
+      "durationMinutes": 20,
+      "description": "Skin assessment for common conditions, treatment planning, and follow-up recommendations.",
+      "active": true,
+      "translations": {
+        "bg": {
+          "name": "Дерматологичен скрининг",
+          "category": "Дерматология",
+          "description": "Преглед на кожата за чести състояния, план за лечение и препоръки за проследяване."
+        }
+      }
+    },
+    {
+      "id": "srv-lab-pack-basic",
+      "name": "Basic Lab Panel",
+      "category": "Diagnostics",
+      "durationMinutes": 15,
+      "description": "Core blood and metabolic tests with clinician-ready summary notes.",
+      "active": true,
+      "translations": {
+        "bg": {
+          "name": "Базов лабораторен пакет",
+          "category": "Диагностика",
+          "description": "Основни кръвни и метаболитни изследвания с кратко обобщение за клиничен преглед."
+        }
+      }
+    }
+  ],
+  "doctorProfiles": [
+    {
+      "doctorId": "doc-petrov",
+      "uid": "seed-doctor-petrov",
+      "fullName": "Dr. Ivan Petrov",
+      "specialties": ["Cardiology"],
+      "bio": "12 years in preventive cardiology, ECG review, and long-term chronic care follow-up.",
+      "photoUrl": "",
+      "active": true,
+      "dailyCapacity": 12,
+      "translations": {
+        "bg": {
+          "fullName": "Д-р Иван Петров",
+          "specialties": ["Кардиология"],
+          "bio": "12 години опит в профилактичната кардиология, ЕКГ оценката и дългосрочното проследяване на хронични пациенти."
+        }
+      }
+    },
+    {
+      "doctorId": "doc-georgieva",
+      "uid": "seed-doctor-georgieva",
+      "fullName": "Dr. Elena Georgieva",
+      "specialties": ["Pediatrics"],
+      "bio": "Family-centered pediatric care with strong focus on prevention, vaccination, and growth monitoring.",
+      "photoUrl": "",
+      "active": true,
+      "dailyCapacity": 12,
+      "translations": {
+        "bg": {
+          "fullName": "Д-р Елена Георгиева",
+          "specialties": ["Педиатрия"],
+          "bio": "Семейно ориентирана педиатрична грижа с фокус върху профилактиката, имунизациите и проследяването на растежа."
+        }
+      }
+    },
+    {
+      "doctorId": "doc-nikolov",
+      "uid": "seed-doctor-nikolov",
+      "fullName": "Dr. Martin Nikolov",
+      "specialties": ["Dermatology"],
+      "bio": "Focused on diagnostic dermatology, lesion assessment, and practical long-term treatment planning.",
+      "photoUrl": "",
+      "active": true,
+      "dailyCapacity": 12,
+      "translations": {
+        "bg": {
+          "fullName": "Д-р Мартин Николов",
+          "specialties": ["Дерматология"],
+          "bio": "Фокусиран върху диагностичната дерматология, оценката на кожни изменения и практичното дългосрочно планиране на лечението."
+        }
+      }
+    }
+  ],
+  "doctorAvailability": [
+    {
+      "id": "doc-petrov--weekly--Mon",
+      "doctorId": "doc-petrov",
+      "entryType": "weekly",
+      "dayOfWeek": "Mon",
+      "date": "",
+      "startTime": "08:30",
+      "endTime": "16:30",
+      "breaks": ["12:00-12:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-petrov--weekly--Tue",
+      "doctorId": "doc-petrov",
+      "entryType": "weekly",
+      "dayOfWeek": "Tue",
+      "date": "",
+      "startTime": "08:30",
+      "endTime": "16:30",
+      "breaks": ["12:00-12:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-petrov--weekly--Wed",
+      "doctorId": "doc-petrov",
+      "entryType": "weekly",
+      "dayOfWeek": "Wed",
+      "date": "",
+      "startTime": "08:30",
+      "endTime": "16:30",
+      "breaks": ["12:00-12:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-petrov--weekly--Thu",
+      "doctorId": "doc-petrov",
+      "entryType": "weekly",
+      "dayOfWeek": "Thu",
+      "date": "",
+      "startTime": "08:30",
+      "endTime": "16:30",
+      "breaks": ["12:00-12:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-petrov--weekly--Fri",
+      "doctorId": "doc-petrov",
+      "entryType": "weekly",
+      "dayOfWeek": "Fri",
+      "date": "",
+      "startTime": "08:30",
+      "endTime": "16:30",
+      "breaks": ["12:00-12:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-georgieva--weekly--Mon",
+      "doctorId": "doc-georgieva",
+      "entryType": "weekly",
+      "dayOfWeek": "Mon",
+      "date": "",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breaks": ["13:00-13:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-georgieva--weekly--Tue",
+      "doctorId": "doc-georgieva",
+      "entryType": "weekly",
+      "dayOfWeek": "Tue",
+      "date": "",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breaks": ["13:00-13:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-georgieva--weekly--Wed",
+      "doctorId": "doc-georgieva",
+      "entryType": "weekly",
+      "dayOfWeek": "Wed",
+      "date": "",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breaks": ["13:00-13:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-georgieva--weekly--Thu",
+      "doctorId": "doc-georgieva",
+      "entryType": "weekly",
+      "dayOfWeek": "Thu",
+      "date": "",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breaks": ["13:00-13:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-georgieva--weekly--Fri",
+      "doctorId": "doc-georgieva",
+      "entryType": "weekly",
+      "dayOfWeek": "Fri",
+      "date": "",
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breaks": ["13:00-13:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-nikolov--weekly--Tue",
+      "doctorId": "doc-nikolov",
+      "entryType": "weekly",
+      "dayOfWeek": "Tue",
+      "date": "",
+      "startTime": "10:00",
+      "endTime": "18:00",
+      "breaks": ["14:00-14:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-nikolov--weekly--Wed",
+      "doctorId": "doc-nikolov",
+      "entryType": "weekly",
+      "dayOfWeek": "Wed",
+      "date": "",
+      "startTime": "10:00",
+      "endTime": "18:00",
+      "breaks": ["14:00-14:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-nikolov--weekly--Thu",
+      "doctorId": "doc-nikolov",
+      "entryType": "weekly",
+      "dayOfWeek": "Thu",
+      "date": "",
+      "startTime": "10:00",
+      "endTime": "18:00",
+      "breaks": ["14:00-14:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-nikolov--weekly--Fri",
+      "doctorId": "doc-nikolov",
+      "entryType": "weekly",
+      "dayOfWeek": "Fri",
+      "date": "",
+      "startTime": "10:00",
+      "endTime": "18:00",
+      "breaks": ["14:00-14:30"],
+      "enabled": true,
+      "availability": "open"
+    },
+    {
+      "id": "doc-nikolov--weekly--Sat",
+      "doctorId": "doc-nikolov",
+      "entryType": "weekly",
+      "dayOfWeek": "Sat",
+      "date": "",
+      "startTime": "10:00",
+      "endTime": "18:00",
+      "breaks": ["14:00-14:30"],
+      "enabled": true,
+      "availability": "open"
+    }
+  ]
+}

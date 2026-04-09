@@ -1,31 +1,296 @@
 .card,
+.info-card,
 .hours-card,
-.hero-panel {
-  background: var(--md2-color-surface);
-  border-radius: var(--md2-radius-medium);
-  box-shadow: var(--md2-elevation-1);
-  padding: var(--md2-space-2);
+.history-card,
+.metric-card,
+.journey-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)),
+    var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-card);
 }
 
-.card h3 {
-  margin-bottom: 8px;
+.card,
+.info-card,
+.hours-card,
+.history-card,
+.journey-card {
+  padding: var(--space-5);
+}
+
+.metric-card {
+  padding: var(--space-4);
+}
+
+.card,
+.info-card,
+.hours-card,
+.history-card,
+.metric-card,
+.journey-card {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.card,
+.info-card,
+.hours-card,
+.history-card,
+.journey-card {
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.card:hover,
+.info-card:hover,
+.hours-card:hover,
+.history-card:hover,
+.journey-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-floating);
+  border-color: rgba(151, 201, 255, 0.28);
 }
 
 .card__tag {
-  display: inline-block;
-  margin-bottom: 8px;
-  font: var(--md2-typography-label);
-  color: var(--md2-color-primary-dark);
-  background: rgba(15, 109, 99, 0.12);
-  border-radius: 99px;
-  padding: 4px 10px;
+  display: inline-flex;
+  width: fit-content;
+  align-self: start;
+  justify-self: start;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
+  border: 1px solid rgba(151, 201, 255, 0.16);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .card__meta {
-  margin-top: var(--md2-space-2);
-  font: var(--md2-typography-label);
+  color: var(--color-muted);
+  font-size: 0.96rem;
 }
 
-.card__action {
-  margin-top: var(--md2-space-2);
+.metric-card__value {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: var(--color-brand-strong);
+}
+
+.metric-card__label {
+  color: var(--color-muted);
+}
+
+.history-card__header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.history-card__meta {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.history-card__actions {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.history-card__actions > label,
+.history-card__actions > button {
+  min-width: 0;
+}
+
+.history-card__actions .button {
+  width: 100%;
+}
+
+.history-card__button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+  align-items: center;
+  grid-column: 1 / -1;
+}
+
+.history-card__button-row .button {
+  width: auto;
+  min-width: 12rem;
+  justify-content: center;
+  align-self: end;
+}
+
+.history-card__reason {
+  grid-column: 1 / -1;
+}
+
+.history-card__when {
+  color: var(--color-brand-strong);
+  font-weight: 700;
+}
+
+.history-empty {
+  padding: var(--space-5);
+  border-radius: var(--radius-medium);
+  background: rgba(9, 17, 29, 0.72);
+  color: var(--color-muted);
+}
+
+.status-pill {
+  display: inline-flex;
+  width: fit-content;
+  align-self: start;
+  justify-self: start;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.status-pill--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  border-color: rgba(78, 196, 141, 0.18);
+}
+
+.status-pill--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  border-color: rgba(243, 197, 110, 0.2);
+}
+
+.status-pill--error {
+  background: var(--color-error-soft);
+  color: var(--color-error);
+  border-color: rgba(255, 143, 145, 0.18);
+}
+
+.status-pill--info {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+  border-color: rgba(122, 182, 255, 0.18);
+}
+
+.detail-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.detail-list > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.detail-list dt {
+  color: var(--color-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.detail-list dd {
+  margin: 0;
+}
+
+.staff-card {
+  gap: var(--space-4);
+}
+
+.staff-card__header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.staff-card__identity {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.card--result {
+  align-content: start;
+}
+
+.result-empty {
+  padding: var(--space-5);
+  border: 1px dashed rgba(159, 184, 214, 0.2);
+  border-radius: var(--radius-medium);
+  background: rgba(9, 17, 29, 0.72);
+  color: var(--color-muted);
+}
+
+.session-badge {
+  display: inline-flex;
+  width: fit-content;
+  align-self: start;
+  justify-self: start;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
+  border: 1px solid rgba(151, 201, 255, 0.18);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .history-card__header {
+    flex-direction: column;
+  }
+
+  .staff-card__header {
+    flex-direction: column;
+  }
+
+  .history-card__actions {
+    grid-template-columns: 1fr;
+  }
+
+  .history-card__button-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .history-card__button-row .button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+:root[data-theme="light"] .history-empty {
+  background: rgba(255, 255, 255, 0.48);
+}
+
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .info-card,
+:root[data-theme="light"] .hours-card,
+:root[data-theme="light"] .history-card,
+:root[data-theme="light"] .metric-card,
+:root[data-theme="light"] .journey-card {
+  box-shadow: 0 12px 28px rgba(21, 53, 88, 0.055);
+  border-color: rgba(33, 50, 68, 0.07);
+}
+
+:root[data-theme="light"] .result-empty {
+  border: 1px dashed rgba(24, 35, 47, 0.16);
+  background: rgba(255, 255, 255, 0.46);
+}
+
+:root[data-theme="light"] .session-badge {
+  border-color: rgba(0, 94, 184, 0.14);
 }

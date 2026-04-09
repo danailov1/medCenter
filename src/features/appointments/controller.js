@@ -1,5 +1,18 @@
-import { getBookingFormOptions, submitAppointment } from "./service.js";
-import { renderBookingFeedback, renderBookingSelects } from "./view.js";
+import {
+  approveAppointmentRequest,
+  cancelAppointmentRequest,
+  getBookingFormOptions,
+  loadAppointmentHistory,
+  rescheduleAppointmentRequest,
+  submitAppointment,
+} from "./service.js";
+import { getAuthState, subscribeAuthState } from "../auth/service.js";
+import {
+  renderAppointmentHistory,
+  renderBookingFeedback,
+  renderBookingSelects,
+  renderHistoryFeedback,
+} from "./view.js";
 
 function formDataToObject(formData) {
   return Object.fromEntries(formData.entries());
@@ -33,9 +46,71 @@ function renderFormErrors(formElement, errors) {
   });
 }
 
-export async function initAppointmentsController(formElement, feedbackElement) {
+function getHistoryContact(historyFormElement) {
+  const contactInput = historyFormElement.querySelector('input[name="historyContact"]');
+  return String(contactInput?.value || "").trim();
+}
+
+function clearActionErrors(historyRootElement) {
+  historyRootElement.querySelectorAll("[data-action-error]").forEach((element) => {
+    element.textContent = "";
+  });
+}
+
+function renderActionError(cardElement, message) {
+  const errorElement = cardElement.querySelector("[data-action-error]");
+  if (errorElement) {
+    errorElement.textContent = message;
+  }
+}
+
+export async function initAppointmentsController(
+  formElement,
+  feedbackElement,
+  historyFormElement,
+  historyFeedbackElement,
+  historyRootElement,
+) {
   const { doctors, services } = await getBookingFormOptions();
   renderBookingSelects(formElement, doctors, services);
+
+  async function refreshHistory() {
+    const patientContact = getHistoryContact(historyFormElement);
+    const result = await loadAppointmentHistory(patientContact);
+    renderHistoryFeedback(historyFeedbackElement, result.message, result.isSuccess);
+    renderAppointmentHistory(historyRootElement, result.appointments, doctors, services, getAuthState().role);
+  }
+
+  function applyRoleToHistoryForm() {
+    const authState = getAuthState();
+    const contactInput = historyFormElement.querySelector('input[name="historyContact"]');
+    const submitButton = historyFormElement.querySelector('button[type="submit"]');
+
+    if (!(contactInput instanceof HTMLInputElement)) {
+      return;
+    }
+
+    if (authState.role === "patient") {
+      contactInput.value = authState.patientContact;
+      contactInput.readOnly = true;
+      contactInput.placeholder = "Loaded from patient session";
+      if (submitButton instanceof HTMLButtonElement) {
+        submitButton.textContent = "Load My Appointments";
+      }
+      return;
+    }
+
+    contactInput.readOnly = false;
+    contactInput.placeholder = authState.role === "staff"
+      ? "Optional for staff. Leave empty to load all."
+      : "Enter booking contact";
+
+    if (submitButton instanceof HTMLButtonElement) {
+      submitButton.textContent = authState.role === "staff"
+        ? "Load Appointments"
+        : "Load My Appointments";
+    }
+  }
 
   formElement.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -55,6 +130,83 @@ export async function initAppointmentsController(formElement, feedbackElement) {
       formElement.reset();
       renderBookingSelects(formElement, doctors, services);
       clearFormErrors(formElement);
+      if (getHistoryContact(historyFormElement)) {
+        await refreshHistory();
+      }
     }
+  });
+
+  historyFormElement.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearActionErrors(historyRootElement);
+    await refreshHistory();
+  });
+
+  historyRootElement.addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+
+    const action = target.dataset.action;
+    if (!action) {
+      return;
+    }
+
+    const cardElement = target.closest("[data-appointment-id]");
+    if (!(cardElement instanceof HTMLElement)) {
+      return;
+    }
+
+    const appointmentId = cardElement.dataset.appointmentId || "";
+    const patientContact = getHistoryContact(historyFormElement);
+    clearActionErrors(historyRootElement);
+
+    if (action === "cancel") {
+      const result = await cancelAppointmentRequest(appointmentId, patientContact);
+      renderHistoryFeedback(historyFeedbackElement, result.message, result.isSuccess);
+      if (!result.isSuccess) {
+        renderActionError(cardElement, result.message);
+        return;
+      }
+
+      await refreshHistory();
+      return;
+    }
+
+    if (action === "approve") {
+      const result = await approveAppointmentRequest(appointmentId, patientContact);
+      renderHistoryFeedback(historyFeedbackElement, result.message, result.isSuccess);
+      if (!result.isSuccess) {
+        renderActionError(cardElement, result.message);
+        return;
+      }
+
+      await refreshHistory();
+      return;
+    }
+
+    if (action === "reschedule") {
+      const dateInput = cardElement.querySelector('input[data-action-input="date"]');
+      const timeInput = cardElement.querySelector('input[data-action-input="time"]');
+      const nextDate = dateInput instanceof HTMLInputElement ? dateInput.value : "";
+      const nextTime = timeInput instanceof HTMLInputElement ? timeInput.value : "";
+      const result = await rescheduleAppointmentRequest(appointmentId, patientContact, nextDate, nextTime);
+
+      renderHistoryFeedback(historyFeedbackElement, result.message, result.isSuccess);
+      if (!result.isSuccess) {
+        renderActionError(cardElement, result.errors.time || result.errors.date || result.message);
+        return;
+      }
+
+      await refreshHistory();
+    }
+  });
+
+  applyRoleToHistoryForm();
+  subscribeAuthState(() => {
+    applyRoleToHistoryForm();
+    historyRootElement.innerHTML = "";
+    renderHistoryFeedback(historyFeedbackElement, "Role changed. Reload appointments.", true);
   });
 }

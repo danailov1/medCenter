@@ -17,63 +17,385 @@ service cloud.firestore {
       return doctorId + '|' + date + '|' + time;
     }
 
-    match /services/{docId} {
-      allow read: if true;
-      allow write: if false;
+    function userDocPath(userId) {
+      return /databases/$(database)/documents/users/$(userId);
     }
 
-    match /doctors/{docId} {
-      allow read: if true;
-      allow write: if false;
+    function hasUserRecord(userId) {
+      return exists(userDocPath(userId));
     }
 
-    match /workingHours/{docId} {
-      allow read: if true;
-      allow write: if false;
+    function userRecord(userId) {
+      return get(userDocPath(userId));
     }
 
-    match /appointments/{docId} {
-      allow create: if request.resource.data.keys().hasAll([
-        'patientName',
-        'patientContact',
-        'patientContactRateLimitKey',
-        'doctorId',
-        'serviceId',
-        'date',
-        'time',
-        'consentAccepted',
-        'privacyNoticeVersion',
-        'consentAcceptedAt',
+    function isAuthenticated() {
+      return request.auth != null && hasUserRecord(request.auth.uid);
+    }
+
+    function isActiveUser() {
+      return isAuthenticated() && userRecord(request.auth.uid).data.status == 'active';
+    }
+
+    function currentRole() {
+      return isAuthenticated() ? userRecord(request.auth.uid).data.role : '';
+    }
+
+    function isPatient() {
+      return isActiveUser() && currentRole() == 'patient';
+    }
+
+    function isDoctor() {
+      return isActiveUser() && currentRole() == 'doctor';
+    }
+
+    function isSuperAdmin() {
+      return isActiveUser() && currentRole() == 'super_admin';
+    }
+
+    function currentDoctorId() {
+      return isDoctor() ? userRecord(request.auth.uid).data.doctorId : '';
+    }
+
+    function isOwnUserRecord(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isOwnAppointment() {
+      return isPatient() && resource.data.patientUid == request.auth.uid;
+    }
+
+    function canManageAppointment() {
+      return isSuperAdmin()
+      || (isDoctor() && resource.data.doctorId == currentDoctorId())
+      || isOwnAppointment();
+    }
+
+    function canManageAppointmentById(appointmentId) {
+      return exists(/databases/$(database)/documents/appointments/$(appointmentId))
+      && (
+        isSuperAdmin()
+        || (
+          isDoctor()
+          && get(/databases/$(database)/documents/appointments/$(appointmentId)).data.doctorId == currentDoctorId()
+        )
+        || (
+          isPatient()
+          && get(/databases/$(database)/documents/appointments/$(appointmentId)).data.patientUid == request.auth.uid
+        )
+      );
+    }
+
+    function canManageAppointmentAfterWrite(appointmentId) {
+      return existsAfter(/databases/$(database)/documents/appointments/$(appointmentId))
+      && (
+        isSuperAdmin()
+        || (
+          isDoctor()
+          && getAfter(/databases/$(database)/documents/appointments/$(appointmentId)).data.doctorId == currentDoctorId()
+        )
+        || (
+          isPatient()
+          && getAfter(/databases/$(database)/documents/appointments/$(appointmentId)).data.patientUid == request.auth.uid
+        )
+      );
+    }
+
+    function validRole(role) {
+      return role in ['patient', 'doctor', 'super_admin'];
+    }
+
+    function validUserStatus(status) {
+      return status in ['active', 'disabled', 'revoked'];
+    }
+
+    function validSelfPatientUserWrite(uid) {
+      return request.resource.data.keys().hasAll([
+        'uid',
+        'role',
         'status',
-        'createdAt'
+        'email',
+        'fullName',
+        'phone',
+        'doctorId',
+        'consentToReminders',
+        'createdAt',
+        'updatedAt'
       ])
       && request.resource.data.keys().hasOnly([
+        'uid',
+        'role',
+        'status',
+        'email',
+        'fullName',
+        'phone',
+        'doctorId',
+        'consentToReminders',
+        'createdAt',
+        'updatedAt',
+        'lastLoginAt'
+      ])
+      && request.resource.data.uid == uid
+      && request.resource.data.role == 'patient'
+      && request.resource.data.status == 'active'
+      && isNonEmptyString(request.resource.data.email, 5, 160)
+      && isNonEmptyString(request.resource.data.fullName, 2, 120)
+      && request.resource.data.phone is string
+      && request.resource.data.doctorId == ''
+      && request.resource.data.consentToReminders is bool
+      && request.resource.data.createdAt is string
+      && request.resource.data.updatedAt is string
+      && (
+        !request.resource.data.keys().hasAny(['lastLoginAt'])
+        || request.resource.data.lastLoginAt is string
+      );
+    }
+
+    function validSelfPatientUserUpdate() {
+      return validSelfPatientUserWrite(request.auth.uid)
+      && request.resource.data.uid == resource.data.uid
+      && request.resource.data.role == resource.data.role
+      && request.resource.data.status == resource.data.status
+      && request.resource.data.email == resource.data.email
+      && request.resource.data.doctorId == resource.data.doctorId
+      && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    function validPrivilegedUserWrite(uid) {
+      return request.resource.data.keys().hasAll([
+        'uid',
+        'role',
+        'status',
+        'email',
+        'fullName',
+        'phone',
+        'doctorId',
+        'consentToReminders',
+        'updatedAt'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'uid',
+        'role',
+        'status',
+        'email',
+        'fullName',
+        'phone',
+        'doctorId',
+        'consentToReminders',
+        'createdAt',
+        'updatedAt',
+        'lastLoginAt'
+      ])
+      && request.resource.data.uid == uid
+      && validRole(request.resource.data.role)
+      && validUserStatus(request.resource.data.status)
+      && isNonEmptyString(request.resource.data.email, 5, 160)
+      && isNonEmptyString(request.resource.data.fullName, 2, 120)
+      && request.resource.data.phone is string
+      && request.resource.data.consentToReminders is bool
+      && request.resource.data.updatedAt is string
+      && (
+        !request.resource.data.keys().hasAny(['createdAt'])
+        || request.resource.data.createdAt is string
+      )
+      && (
+        !request.resource.data.keys().hasAny(['lastLoginAt'])
+        || request.resource.data.lastLoginAt is string
+      )
+      && (
+        request.resource.data.role != 'doctor'
+        || isNonEmptyString(request.resource.data.doctorId, 3, 120)
+      )
+      && (
+        request.resource.data.role == 'doctor'
+        || request.resource.data.doctorId == ''
+      );
+    }
+
+    function validDoctorProfileWrite(doctorId) {
+      return request.resource.data.keys().hasAll([
+        'doctorId',
+        'uid',
+        'fullName',
+        'specialties',
+        'bio',
+        'active',
+        'dailyCapacity'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'doctorId',
+        'uid',
+        'fullName',
+        'specialties',
+        'bio',
+        'photoUrl',
+        'active',
+        'dailyCapacity',
+        'updatedAt'
+      ])
+      && request.resource.data.doctorId == doctorId
+      && request.resource.data.uid is string
+      && isNonEmptyString(request.resource.data.fullName, 2, 120)
+      && request.resource.data.specialties is list
+      && request.resource.data.bio is string
+      && (
+        !request.resource.data.keys().hasAny(['photoUrl'])
+        || request.resource.data.photoUrl is string
+      )
+      && request.resource.data.active is bool
+      && request.resource.data.dailyCapacity is number
+      && request.resource.data.dailyCapacity >= 1
+      && request.resource.data.dailyCapacity <= 48
+      && (
+        !request.resource.data.keys().hasAny(['updatedAt'])
+        || request.resource.data.updatedAt is string
+      );
+    }
+
+    function validDoctorAvailabilityWrite() {
+      return request.resource.data.keys().hasAll([
+        'doctorId',
+        'entryType',
+        'startTime',
+        'endTime',
+        'breaks',
+        'enabled'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'doctorId',
+        'entryType',
+        'dayOfWeek',
+        'date',
+        'startTime',
+        'endTime',
+        'breaks',
+        'enabled',
+        'availability',
+        'updatedAt'
+      ])
+      && isNonEmptyString(request.resource.data.doctorId, 3, 120)
+      && request.resource.data.entryType in ['weekly', 'exception']
+      && (
+        request.resource.data.entryType != 'weekly'
+        || isNonEmptyString(request.resource.data.dayOfWeek, 3, 3)
+      )
+      && (
+        request.resource.data.entryType != 'exception'
+        || isDateFormat(request.resource.data.date)
+      )
+      && isTimeFormat(request.resource.data.startTime)
+      && isTimeFormat(request.resource.data.endTime)
+      && request.resource.data.breaks is list
+      && request.resource.data.enabled is bool
+      && (
+        !request.resource.data.keys().hasAny(['availability'])
+        || request.resource.data.availability in ['open', 'custom', 'closed']
+      )
+      && (
+        !request.resource.data.keys().hasAny(['updatedAt'])
+        || request.resource.data.updatedAt is string
+      );
+    }
+
+    function validServiceWrite(docId) {
+      return request.resource.data.keys().hasAll([
+        'id',
+        'name',
+        'category',
+        'durationMinutes',
+        'description',
+        'active'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'id',
+        'name',
+        'category',
+        'durationMinutes',
+        'description',
+        'active',
+        'updatedAt'
+      ])
+      && request.resource.data.id == docId
+      && isNonEmptyString(request.resource.data.name, 2, 160)
+      && isNonEmptyString(request.resource.data.category, 2, 120)
+      && request.resource.data.durationMinutes is number
+      && request.resource.data.durationMinutes >= 5
+      && request.resource.data.durationMinutes <= 240
+      && request.resource.data.description is string
+      && request.resource.data.active is bool
+      && (
+        !request.resource.data.keys().hasAny(['updatedAt'])
+        || request.resource.data.updatedAt is string
+      );
+    }
+
+    function validClinicConfigWrite(docId) {
+      return docId == 'default'
+      && request.resource.data.keys().hasAll([
+        'id',
+        'clinicName',
+        'urgentLine',
+        'receptionHoursLabel',
+        'guestBookingEnabled',
+        'bookingLeadHours',
+        'cancellationWindowHours',
+        'averageResponseTime'
+      ])
+      && request.resource.data.id == docId
+      && isNonEmptyString(request.resource.data.clinicName, 2, 120)
+      && request.resource.data.urgentLine is string
+      && request.resource.data.receptionHoursLabel is string
+      && request.resource.data.guestBookingEnabled is bool
+      && request.resource.data.bookingLeadHours is number
+      && request.resource.data.bookingLeadHours >= 0
+      && request.resource.data.bookingLeadHours <= 168
+      && request.resource.data.cancellationWindowHours is number
+      && request.resource.data.cancellationWindowHours >= 0
+      && request.resource.data.cancellationWindowHours <= 168
+      && request.resource.data.averageResponseTime is string
+      && (
+        !request.resource.data.keys().hasAny(['updatedAt'])
+        || request.resource.data.updatedAt is string
+      );
+    }
+
+    function validAppointmentCreate() {
+      return request.auth != null
+      && isPatient()
+      && request.resource.data.keys().hasAll([
+        'patientUid',
         'patientName',
         'patientContact',
-        'patientContactRateLimitKey',
         'doctorId',
         'serviceId',
         'date',
         'time',
-        'consentAccepted',
-        'privacyNoticeVersion',
-        'consentAcceptedAt',
         'status',
-        'createdAt'
+        'createdAt',
+        'updatedAt'
       ])
-      && request.resource.data.consentAccepted == true
-      && request.resource.data.patientContactRateLimitKey == request.resource.data.patientContact
-      && isNonEmptyString(request.resource.data.patientContactRateLimitKey, 5, 160)
-      && isNonEmptyString(request.resource.data.privacyNoticeVersion, 4, 24)
-      && request.resource.data.consentAcceptedAt is timestamp
-      && request.resource.data.status == 'requested'
+      && request.resource.data.keys().hasOnly([
+        'patientUid',
+        'patientName',
+        'patientContact',
+        'doctorId',
+        'serviceId',
+        'date',
+        'time',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ])
+      && request.resource.data.patientUid == request.auth.uid
       && isNonEmptyString(request.resource.data.patientName, 2, 120)
       && isNonEmptyString(request.resource.data.patientContact, 5, 160)
-      && isNonEmptyString(request.resource.data.doctorId, 3, 80)
-      && isNonEmptyString(request.resource.data.serviceId, 3, 80)
+      && isNonEmptyString(request.resource.data.doctorId, 3, 120)
+      && isNonEmptyString(request.resource.data.serviceId, 3, 120)
       && isDateFormat(request.resource.data.date)
       && isTimeFormat(request.resource.data.time)
+      && request.resource.data.status == 'requested'
       && request.resource.data.createdAt is timestamp
+      && request.resource.data.updatedAt is timestamp
       && !exists(/databases/$(database)/documents/appointmentSlots/$(slotIdFor(
         request.resource.data.doctorId,
         request.resource.data.date,
@@ -83,15 +405,221 @@ service cloud.firestore {
         request.resource.data.doctorId,
         request.resource.data.date,
         request.resource.data.time
-      )))
-      && existsAfter(/databases/$(database)/documents/bookingRateLimits/$(request.resource.data.patientContactRateLimitKey));
+      )));
+    }
 
-      allow read: if request.auth != null;
+    function immutableAppointmentFields() {
+      return request.resource.data.patientUid == resource.data.patientUid
+      && request.resource.data.patientName == resource.data.patientName
+      && request.resource.data.patientContact == resource.data.patientContact
+      && request.resource.data.doctorId == resource.data.doctorId
+      && request.resource.data.serviceId == resource.data.serviceId
+      && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    function validPatientAppointmentUpdate() {
+      return request.resource.data.keys().hasAll([
+        'patientUid',
+        'patientName',
+        'patientContact',
+        'doctorId',
+        'serviceId',
+        'date',
+        'time',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'patientUid',
+        'patientName',
+        'patientContact',
+        'doctorId',
+        'serviceId',
+        'date',
+        'time',
+        'status',
+        'createdAt',
+        'updatedAt',
+        'canceledAt'
+      ])
+      && immutableAppointmentFields()
+      && request.resource.data.updatedAt is timestamp
+      && (
+        (
+          request.resource.data.status == 'requested'
+          && isDateFormat(request.resource.data.date)
+          && isTimeFormat(request.resource.data.time)
+          && !request.resource.data.keys().hasAny(['canceledAt'])
+        )
+        || (
+          request.resource.data.status == 'canceled'
+          && request.resource.data.date == resource.data.date
+          && request.resource.data.time == resource.data.time
+          && request.resource.data.canceledAt is timestamp
+        )
+      );
+    }
+
+    function validDoctorAppointmentUpdate() {
+      return request.resource.data.keys().hasAll([
+        'patientUid',
+        'patientName',
+        'patientContact',
+        'doctorId',
+        'serviceId',
+        'date',
+        'time',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'patientUid',
+        'patientName',
+        'patientContact',
+        'doctorId',
+        'serviceId',
+        'date',
+        'time',
+        'status',
+        'createdAt',
+        'updatedAt',
+        'approvedAt',
+        'canceledAt',
+        'rejectedAt',
+        'rejectionReason',
+        'proposedDate',
+        'proposedTime',
+        'proposedByRole',
+        'proposedAt'
+      ])
+      && immutableAppointmentFields()
+      && request.resource.data.updatedAt is timestamp
+      && request.resource.data.status in ['requested', 'approved', 'rejected', 'canceled', 'pending_patient_confirmation']
+      && (
+        request.resource.data.status != 'approved'
+        || request.resource.data.approvedAt is timestamp
+      )
+      && (
+        request.resource.data.status != 'canceled'
+        || request.resource.data.canceledAt is timestamp
+      )
+      && (
+        request.resource.data.status != 'rejected'
+        || (
+          request.resource.data.rejectedAt is timestamp
+          && request.resource.data.rejectionReason is string
+        )
+      )
+      && (
+        request.resource.data.status != 'requested'
+        || (
+          isDateFormat(request.resource.data.date)
+          && isTimeFormat(request.resource.data.time)
+        )
+      )
+      && (
+        request.resource.data.status != 'pending_patient_confirmation'
+        || (
+          isDateFormat(request.resource.data.date)
+          && isTimeFormat(request.resource.data.time)
+          && isDateFormat(request.resource.data.proposedDate)
+          && isTimeFormat(request.resource.data.proposedTime)
+          && request.resource.data.proposedByRole in ['doctor', 'super_admin']
+          && request.resource.data.proposedAt is timestamp
+        )
+      );
+    }
+
+    match /users/{uid} {
+      allow create: if isOwnUserRecord(uid) && validSelfPatientUserWrite(uid)
+      || isSuperAdmin() && validPrivilegedUserWrite(uid);
+      allow get: if isOwnUserRecord(uid) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow update: if isOwnUserRecord(uid) && validSelfPatientUserUpdate()
+      || isSuperAdmin() && validPrivilegedUserWrite(uid);
+      allow delete: if false;
+    }
+
+    match /doctorProfiles/{doctorId} {
+      allow read: if true;
+      allow create, update: if isSuperAdmin() && validDoctorProfileWrite(doctorId);
+      allow delete: if false;
+    }
+
+    match /doctorAvailability/{docId} {
+      allow read: if true;
+      allow create, update: if validDoctorAvailabilityWrite()
+      && (
+        isSuperAdmin()
+        || (
+          isDoctor()
+          && request.resource.data.doctorId == currentDoctorId()
+        )
+      );
+      allow delete: if isSuperAdmin()
+      || (
+        isDoctor()
+        && resource.data.doctorId == currentDoctorId()
+      );
+    }
+
+    match /services/{docId} {
+      allow read: if true;
+      allow create, update: if isSuperAdmin() && validServiceWrite(docId);
+      allow delete: if false;
+    }
+
+    match /clinicConfig/{docId} {
+      allow read: if true;
+      allow create, update: if isSuperAdmin() && validClinicConfigWrite(docId);
+      allow delete: if false;
+    }
+
+    match /roleAuditLogs/{docId} {
+      allow read: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+      && request.resource.data.keys().hasAll([
+        'actorUid',
+        'actorRole',
+        'targetUid',
+        'targetDoctorId',
+        'action',
+        'details',
+        'timestamp'
+      ])
+      && request.resource.data.actorUid == request.auth.uid
+      && request.resource.data.actorRole == currentRole()
+      && request.resource.data.action is string
+      && request.resource.data.timestamp is string;
       allow update, delete: if false;
+    }
+
+    match /appointments/{docId} {
+      allow create: if validAppointmentCreate();
+      allow read: if isSuperAdmin()
+      || (isDoctor() && resource.data.doctorId == currentDoctorId())
+      || (isPatient() && resource.data.patientUid == request.auth.uid);
+      allow update: if canManageAppointment()
+      && (
+        (
+          isPatient()
+          && resource.data.patientUid == request.auth.uid
+          && validPatientAppointmentUpdate()
+        )
+        || (
+          (isDoctor() || isSuperAdmin())
+          && validDoctorAppointmentUpdate()
+        )
+      );
+      allow delete: if false;
     }
 
     match /appointmentSlots/{docId} {
       allow create: if !exists(/databases/$(database)/documents/appointmentSlots/$(docId))
+      && request.auth != null
+      && canManageAppointmentAfterWrite(request.resource.data.appointmentId)
       && request.resource.data.keys().hasAll([
         'appointmentId',
         'doctorId',
@@ -107,7 +635,7 @@ service cloud.firestore {
         'createdAt'
       ])
       && isNonEmptyString(request.resource.data.appointmentId, 3, 120)
-      && isNonEmptyString(request.resource.data.doctorId, 3, 80)
+      && isNonEmptyString(request.resource.data.doctorId, 3, 120)
       && isDateFormat(request.resource.data.date)
       && isTimeFormat(request.resource.data.time)
       && request.resource.data.createdAt is timestamp
@@ -116,50 +644,42 @@ service cloud.firestore {
         request.resource.data.date,
         request.resource.data.time
       )
-      && !exists(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId))
       && existsAfter(/databases/$(database)/documents/appointments/$(request.resource.data.appointmentId));
 
-      allow read: if request.auth != null;
-      allow update, delete: if false;
+      allow get: if isActiveUser()
+      || (
+        resource != null
+        && resource.data.appointmentId is string
+        && canManageAppointmentById(resource.data.appointmentId)
+      );
+      allow list: if false;
+      allow update: if false;
+      allow delete: if resource != null
+      && resource.data.appointmentId is string
+      && canManageAppointmentById(resource.data.appointmentId);
     }
 
     match /bookingRateLimits/{docId} {
-      allow create: if !exists(/databases/$(database)/documents/bookingRateLimits/$(docId))
+      allow create, update: if request.auth != null
+      && isPatient()
+      && request.auth.uid == docId
       && request.resource.data.keys().hasAll([
-        'patientContactKey',
+        'patientUid',
         'nextAllowedAt',
         'updatedAt'
       ])
       && request.resource.data.keys().hasOnly([
-        'patientContactKey',
+        'patientUid',
         'nextAllowedAt',
         'updatedAt'
       ])
-      && request.resource.data.patientContactKey == docId
-      && isNonEmptyString(request.resource.data.patientContactKey, 5, 160)
+      && request.resource.data.patientUid == docId
       && request.resource.data.nextAllowedAt is timestamp
       && request.resource.data.updatedAt is timestamp
       && request.resource.data.nextAllowedAt > request.time;
-
-      allow update: if exists(/databases/$(database)/documents/bookingRateLimits/$(docId))
-      && request.resource.data.keys().hasAll([
-        'patientContactKey',
-        'nextAllowedAt',
-        'updatedAt'
-      ])
-      && request.resource.data.keys().hasOnly([
-        'patientContactKey',
-        'nextAllowedAt',
-        'updatedAt'
-      ])
-      && request.resource.data.patientContactKey == docId
-      && request.resource.data.patientContactKey == resource.data.patientContactKey
-      && request.resource.data.nextAllowedAt is timestamp
-      && request.resource.data.updatedAt is timestamp
-      && request.time >= resource.data.nextAllowedAt
-      && request.resource.data.nextAllowedAt > request.time;
-
-      allow read, delete: if false;
+      allow get: if request.auth != null && request.auth.uid == docId;
+      allow list: if false;
+      allow delete: if false;
     }
   }
 }
