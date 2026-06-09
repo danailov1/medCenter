@@ -1,6 +1,7 @@
 import { collection, getDocs, query, setDoc, where, doc } from "firebase/firestore";
 import { getFirestoreDb } from "../../firebase/client.js";
 import { normalizeTranslations } from "../../i18n/content.js";
+import { normalizeString } from "../../utils/normalize.js";
 
 const SERVICES_COLLECTION = "services";
 const SERVICE_TRANSLATION_SCHEMA = {
@@ -8,10 +9,6 @@ const SERVICE_TRANSLATION_SCHEMA = {
   category: "string",
   description: "string",
 };
-
-function normalizeString(value) {
-  return String(value || "").trim();
-}
 
 function mapServiceRecord(service, fallbackId = "") {
   return {
@@ -26,22 +23,18 @@ function mapServiceRecord(service, fallbackId = "") {
 }
 
 function ensureFirestoreDb() {
-  const db = getFirestoreDb();
-  if (!db) {
-    throw new Error("Firestore is not initialized.");
-  }
-
-  return db;
+  return getFirestoreDb();
 }
 
 async function fetchServicesFromFirestore(category) {
-  const servicesReference = collection(ensureFirestoreDb(), SERVICES_COLLECTION);
-  const servicesQuery = category && category !== "all"
-    ? query(servicesReference, where("active", "==", true), where("category", "==", category))
-    : query(servicesReference, where("active", "==", true));
-
-  const snapshot = await getDocs(servicesQuery);
-  return snapshot.docs.map((docSnapshot) => mapServiceRecord(docSnapshot.data(), docSnapshot.id));
+  const db = ensureFirestoreDb();
+  if (!db) return [];
+  const ref = collection(db, SERVICES_COLLECTION);
+  const q = category && category !== "all"
+    ? query(ref, where("active", "==", true), where("category", "==", category))
+    : query(ref, where("active", "==", true));
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map((d) => mapServiceRecord(d.data(), d.id));
 }
 
 export async function fetchServices(category) {
@@ -49,26 +42,22 @@ export async function fetchServices(category) {
 }
 
 export async function fetchAllServices() {
-  const snapshot = await getDocs(collection(ensureFirestoreDb(), SERVICES_COLLECTION));
-  return snapshot.docs.map((docSnapshot) => mapServiceRecord(docSnapshot.data(), docSnapshot.id));
+  const db = ensureFirestoreDb();
+  if (!db) return [];
+  const snapshot = await getDocs(collection(db, SERVICES_COLLECTION));
+  return snapshot.docs.map((d) => mapServiceRecord(d.data(), d.id));
 }
 
 export async function fetchServiceCategories() {
   const services = await fetchServices("all");
-  const categories = new Set(services.map((item) => item.category).filter(Boolean));
-  return ["all", ...categories];
+  return ["all", ...new Set(services.map((s) => s.category).filter(Boolean))];
 }
 
 export async function saveService(serviceInput) {
+  const db = ensureFirestoreDb();
+  if (!db) return null;
   const normalized = mapServiceRecord(serviceInput, serviceInput?.id);
-  if (!normalized.id || !normalized.name || !normalized.category) {
-    throw new Error("Service requires id, name, and category.");
-  }
-
-  await setDoc(doc(ensureFirestoreDb(), SERVICES_COLLECTION, normalized.id), {
-    ...normalized,
-    updatedAt: new Date().toISOString(),
-  }, { merge: true });
-
+  if (!normalized.id || !normalized.name || !normalized.category) throw new Error("Service requires id, name, and category.");
+  await setDoc(doc(db, SERVICES_COLLECTION, normalized.id), { ...normalized, updatedAt: new Date().toISOString() }, { merge: true });
   return normalized;
 }

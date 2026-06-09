@@ -1,13 +1,20 @@
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   border: 1px solid transparent;
   border-radius: 999px;
-  padding: 0.82rem 1.35rem;
-  font-weight: 700;
+  padding: 0.8rem 1.18rem;
+  min-height: 2.85rem;
+  font-weight: 800;
+  text-decoration: none;
   transition:
     transform var(--transition-fast),
     box-shadow var(--transition-fast),
     background-color var(--transition-fast),
-    opacity var(--transition-fast);
+    opacity var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .button:hover {
@@ -31,6 +38,18 @@
   background: rgba(11, 20, 33, 0.84);
   border-color: var(--color-border);
   color: var(--color-ink);
+}
+
+.button--light {
+  background: #ffffff;
+  border-color: rgba(33, 50, 68, 0.12);
+  color: #213244;
+}
+
+.button--small {
+  min-height: 2.35rem;
+  padding: 0.52rem 0.82rem;
+  font-size: 0.92rem;
 }
 
 .button:disabled,
@@ -336,7 +355,7 @@ input[type="radio"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   .panel-form,
   .search-form {
     padding: var(--space-4);

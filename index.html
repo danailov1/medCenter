@@ -9,6 +9,8 @@
       content="Role-based medical center portal for patients, doctors, and clinic administrators."
     />
     <meta name="theme-color" content="#07111d" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" sizes="any" />
     <script>
       (() => {
         const storageKey = "medicore-theme";
@@ -37,6 +39,10 @@
       href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
     <link rel="stylesheet" href="/src/styles/tokens.css" />
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/layout.css" />
@@ -49,7 +55,7 @@
     <a class="skip-link" href="#main-content" data-i18n="nav.skip">Skip to main content</a>
     <header class="site-header" role="banner">
       <div class="container site-header__inner">
-        <a class="brand" href="#top">MediCore Center</a>
+        <a class="brand" href="#top"><i class="fa-solid fa-notes-medical" aria-hidden="true"></i> MediCore Center</a>
         <button
           class="site-menu-toggle"
           id="site-menu-toggle"
@@ -84,6 +90,7 @@
                 aria-label="Switch to light theme"
                 aria-pressed="true"
               >
+                <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
                 <span id="theme-toggle-label" data-theme-toggle-label>Dark</span>
               </button>
               <button
@@ -94,6 +101,7 @@
                 aria-label="Switch site language to Bulgarian"
                 data-i18n-aria-label="nav.languageToggleAria"
               >
+                <i class="fa-solid fa-language" aria-hidden="true"></i>
                 <span data-i18n="nav.languageToggle">БГ</span>
               </button>
             </div>
@@ -123,10 +131,10 @@
               </p>
               <div class="hero-actions">
                 <button class="button button--primary" type="button" data-open-auth="patient-register" data-i18n="home.patientAction">
-                  Register As Patient
+                  <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Register As Patient
                 </button>
                 <button class="button button--soft" type="button" data-open-auth="staff-login" data-i18n="home.staffAction">
-                  Staff Sign In
+                  <i class="fa-solid fa-user-doctor" aria-hidden="true"></i> Staff Sign In
                 </button>
               </div>
               <div class="hero-metrics" id="trust-metrics"></div>
@@ -236,7 +244,7 @@
                       <input name="password" type="password" minlength="6" autocomplete="new-password" required />
                     </label>
                   </div>
-                  <button class="button button--primary" type="submit" data-i18n="auth.createAccount">Create Patient Account</button>
+                  <button class="button button--primary" type="submit" data-i18n="auth.createAccount"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Create Patient Account</button>
                 </form>
 
                 <form id="patient-login-form" class="panel-form" novalidate hidden>
@@ -254,7 +262,7 @@
                       <input name="password" type="password" minlength="6" autocomplete="current-password" required />
                     </label>
                   </div>
-                  <button class="button button--primary" type="submit" data-i18n="auth.signInPatient">Sign In As Patient</button>
+                  <button class="button button--primary" type="submit" data-i18n="auth.signInPatient"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Sign In As Patient</button>
                 </form>
 
                 <form id="staff-login-form" class="panel-form" novalidate hidden>
@@ -272,7 +280,7 @@
                       <input name="password" type="password" minlength="6" autocomplete="current-password" required />
                     </label>
                   </div>
-                  <button class="button button--primary" type="submit" data-i18n="auth.signInStaff">Sign In As Staff</button>
+                  <button class="button button--primary" type="submit" data-i18n="auth.signInStaff"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Sign In As Staff</button>
                 </form>
 
                 <p id="auth-feedback" class="inline-feedback" aria-live="polite"></p>
@@ -300,7 +308,7 @@
                   placeholder="Try cardiology, pediatrics, working hours"
                   data-i18n-placeholder="search.placeholder"
                 />
-                <button class="button button--primary" type="submit" data-i18n="search.submit">Search</button>
+                <button class="button button--primary" type="submit" data-i18n="search.submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
               </div>
               <p id="search-error" class="field-error" aria-live="polite"></p>
             </form>
@@ -359,7 +367,7 @@
               <p id="portal-subtitle" class="muted-copy"></p>
             </div>
             <nav id="portal-nav" class="portal-nav" aria-label="Portal" data-i18n-aria-label="portal.navAria"></nav>
-            <button id="sign-out-button" class="button button--ghost" type="button" data-i18n="portal.signOut">Sign Out</button>
+            <button id="sign-out-button" class="button button--ghost" type="button" data-i18n="portal.signOut"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sign Out</button>
           </aside>
 
           <div class="portal-main">
@@ -438,7 +446,7 @@
                       Choose a service, doctor, and date to see suggested valid times.
                     </p>
                   </div>
-                  <button type="submit" class="button button--primary" data-i18n="portal.submitBooking">Submit Appointment Request</button>
+                  <button type="submit" class="button button--primary" data-i18n="portal.submitBooking"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Submit Appointment Request</button>
                   <p id="booking-feedback" class="inline-feedback" aria-live="polite"></p>
                 </form>
 
@@ -477,7 +485,7 @@
                   <input id="profile-reminders" name="consentToReminders" type="checkbox" value="on" />
                   <span data-i18n="portal.patientProfileConsent">I want appointment reminder contact on this profile.</span>
                 </label>
-                <button type="submit" class="button button--primary" data-i18n="portal.saveProfile">Save Profile</button>
+                  <button type="submit" class="button button--primary" data-i18n="portal.saveProfile"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save Profile</button>
                 <p id="patient-profile-feedback" class="inline-feedback" aria-live="polite"></p>
               </form>
             </section>

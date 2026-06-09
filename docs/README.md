@@ -1,39 +1,21 @@
-# Project Docs
+# MediCore Center Docs
 
-This folder contains the current reference docs for the MediCore Center application.
+Architecture, design, and operations reference for the MediCore Center medical portal.
 
-## Start Here
+## 📁 Structure
 
-- [Architecture](./architecture.md)
-- [Tech Stack](./tech-stack.md)
-- [Repo Structure](./repo-structure.md)
-- [Database Structure](./database-structure.md)
-- [Testing](./testing.md)
-- [Operations](./operations.md)
+| File | Purpose |
+|------|---------|
+| [architecture.md](architecture.md) | App architecture, module roles, data flow |
+| [repo-structure.md](repo-structure.md) | Full directory tree and file purposes |
+| [tech-stack.md](tech-stack.md) | Framework, Firebase, testing, and tooling decisions |
+| [database-structure.md](database-structure.md) | Firestore collections, document shapes, indexes |
+| [design-system/](design-system/) | Design tokens, components, patterns, and quality rules |
+| [testing.md](testing.md) | Test strategy, coverage, and running tests |
+| [operations.md](operations.md) | Retention, seed scripts, and deployment |
 
-## Runtime Summary
+## Quick links
 
-- Frontend: Vite-powered single-page application written in plain JavaScript modules.
-- Backend: Firebase Auth + Cloud Firestore.
-- Roles: `public`, `patient`, `doctor`, `super_admin`.
-- Deployment target: Firebase Hosting with a static `dist/` build.
-
-## Quick Commands
-
-```bash
-npm install
-npm run dev
-npm run build
-npm run lint
-npm run test:unit
-```
-
-Emulator-backed suites:
-
-```bash
-npm run test:rules
-npm run test:e2e
-npm run test:e2e:firebase
-npm run test:a11y
-npm run test:perf
-```
+- **[Design System →](design-system/design-system.html)** — Tokens, components, typography, layout, and patterns
+- **[Architecture →](architecture.md)** — Module boundaries, data flow, and role routing
+- **[Database →](database-structure.md)** — Firestore collections, indexes, and security rules

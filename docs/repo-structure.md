@@ -1,74 +1,72 @@
 # Repo Structure
 
-## High-Level Layout
-
-```text
+```
 .
-|-- docs/                  Current project documentation
-|-- firebase/              Seed data and Firebase project assets
-|-- scripts/               Operational and local test helper scripts
-|-- src/
-|   |-- app/               SPA bootstrap and UI orchestration
-|   |-- config/            Runtime environment flags
-|   |-- features/          Domain modules
-|   |-- firebase/          Firebase client and transaction adapter
-|   |-- i18n/              Dictionary and localization helpers
-|   |-- services/          Cross-cutting browser services
-|   |-- styles/            Design tokens and CSS
-|   `-- utils/             Shared utility functions
-|-- tests/
-|   |-- e2e/               Playwright browser suites
-|   |-- integration/       Vitest integration tests
-|   |-- security/          Firestore security-rule tests
-|   `-- unit/              Fast isolated tests
-|-- .github/workflows/     CI workflow
-|-- firebase.json          Hosting + emulator config
-|-- firestore.rules        Firestore access-control rules
-|-- index.html             Full DOM shell for the SPA
-|-- package.json           Scripts and dependencies
-|-- playwright.config.js   Default browser test config
-`-- vite.config.js         Vite config
+├── docs/                      Project documentation
+│   ├── README.md              Doc index
+│   ├── architecture.md        App architecture and data flow
+│   ├── repo-structure.md      This file
+│   ├── tech-stack.md          Framework and tooling decisions
+│   ├── database-structure.md  Firestore collections and indexes
+│   ├── design-system/         Design tokens, components, patterns
+│   ├── testing.md             Test strategy and coverage
+│   └── operations.md          Retention, seed scripts, deployment
+├── firebase/                  Seed data and project assets
+├── scripts/                   Operational and test helper scripts
+│   ├── appointments-retention-cleanup.mjs
+│   ├── firebase-seed-content.mjs
+│   ├── run-with-vite-server.mjs
+│   └── lib/
+├── .env.retention.local       Retention script env overrides
+├── eslint.config.js           ESLint flat config
+├── playwright.config.js       Default Playwright config
+├── playwright.firebase.config.js  Firebase-mode Playwright config
+├── src/
+│   ├── app/                   SPA bootstrap and UI orchestration
+│   │   ├── bootstrap.js       Entry point (142 lines)
+│   │   ├── state.js           State, element refs, utilities
+│   │   ├── theme.js           Theme persistence and toggle
+│   │   ├── render/            DOM rendering functions
+│   │   └── handlers/          Event handlers
+│   ├── config/                Runtime environment flags
+│   ├── features/              Domain modules
+│   │   ├── appointments/      Booking, dashboards, state transitions
+│   │   ├── auth/              Registration, login, session, staff mgmt
+│   │   ├── doctors/           Profile reads/writes, availability
+│   │   ├── services/          Service catalog and categories
+│   │   └── search/            Public search across pages/services/doctors
+│   ├── firebase/              Firebase client and transaction adapter
+│   ├── i18n/                  Dictionary (EN/BG) and localization
+│   ├── services/              Toast and telemetry
+│   ├── styles/                Design tokens and CSS
+│   │   ├── tokens.css         CSS custom properties
+│   │   ├── base.css           Reset, body, skip-link, toasts
+│   │   ├── layout.css         Container, section, grid systems
+│   │   ├── components/        Navigation, cards, form styles
+│   │   └── pages/             Page-specific styles (home.css)
+│   └── utils/                 Date/slot utilities
+├── tests/
+│   ├── unit/                  Validators, search, localization
+│   ├── integration/           Service flows with mocked Firebase
+│   ├── security/              Firestore rule expectations
+│   └── e2e/                   Playwright browser tests
+├── index.html                 Full DOM shell for the SPA
+├── vite.config.js
+├── firebase.json
+├── firestore.rules
+└── firestore.indexes.json
 ```
 
-## Source Tree Notes
+## Key Source Files
 
-### `src/app/`
-
-- `bootstrap.js` is the entrypoint loaded directly from `index.html`.
-- It wires every major user interaction and owns the shared in-memory state object.
-
-### `src/features/`
-
-Feature layout is intentionally consistent:
-
-- `appointments/`: booking, dashboards, appointment state transitions
-- `auth/`: registration, login, session sync, staff management, clinic config
-- `doctors/`: profile reads/writes and availability templates
-- `services/`: service catalog and categories
-- `search/`: public search across pages, services, and doctors
-
-### `src/firebase/`
-
-- `client.js`: initializes Firebase app, Auth, Firestore, and optional emulator connections
-- `appointments-adapter.js`: transaction-heavy appointment persistence and update logic
-
-### `scripts/`
-
-- `firebase-seed-content.mjs`: seed workflow entrypoint
-- `appointments-retention-cleanup.mjs`: retention cleanup entrypoint
-- `run-with-vite-server.mjs`: starts Vite, waits for readiness, then runs browser tests
-- `scripts/lib/`: reusable seed helpers
-
-### `tests/`
-
-- `unit/`: validators, search behavior, localization helpers, service logic
-- `integration/`: service-layer flows with mocked Firebase boundaries
-- `security/`: Firestore rule expectations
-- `e2e/`: browser flows, accessibility, and performance budgets
-
-## Files Worth Knowing
-
-- `firebase/seed-data/default.json`: seed source of truth for clinic config, users, doctors, services, and availability
-- `firestore.rules`: role enforcement and document shape validation
-- `README.md`: contributor-facing quick start
-- `docs/database-structure.md`: collection reference
+| File | Lines | Purpose |
+|------|-------|---------|
+| `src/app/bootstrap.js` | 142 | Orchestration: init, events, auth/locale subscriptions |
+| `src/app/state.js` | 191 | Global state, element refs, formatting utilities |
+| `src/app/theme.js` | 42 | Theme persistence and toggle |
+| `src/app/render/index.js` | 610 | All DOM rendering for public + portal pages |
+| `src/app/handlers/index.js` | 498 | All form/button/action event handlers |
+| `src/firebase/appointments-adapter.js` | 616 | Transactional appointment persistence |
+| `src/features/appointments/service.js` | 894 | Appointment business logic |
+| `src/features/auth/service.js` | 687 | Auth workflows and session management |
+| `src/i18n/dictionary.js` | 1128 | EN + BG translations |

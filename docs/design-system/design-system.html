@@ -1,0 +1,1857 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore Center - Design System</title>
+    <meta
+      name="description"
+      content="Production design system for MediCore Center: tokens, components, role workflows, and interface guidance."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../src/styles/base.css" />
+    <link rel="stylesheet" href="../../src/styles/layout.css" />
+    <link rel="stylesheet" href="../../src/styles/components/navigation.css" />
+    <link rel="stylesheet" href="../../src/styles/components/cards.css" />
+    <link rel="stylesheet" href="../../src/styles/components/form.css" />
+    <link rel="stylesheet" href="../../src/styles/pages/home.css" />
+    <style>
+      /* Design-system-specific documentation styles only */
+      :root {
+        --ds-paper: #f7fbff;
+        --ds-paper-strong: #ffffff;
+        --ds-paper-muted: #e8f1f7;
+        --ds-ink: #172637;
+        --ds-muted: #667b90;
+        --ds-line: rgba(24, 42, 62, 0.12);
+        --ds-line-strong: rgba(24, 42, 62, 0.22);
+        --ds-blue: #2f7be7;
+        --ds-teal: #178c86;
+        --ds-green: #2e9466;
+        --ds-amber: #b7791f;
+        --ds-coral: #c85b61;
+        --ds-violet: #7665c9;
+        --ds-shadow: 0 18px 42px rgba(22, 55, 86, 0.12);
+      }
+
+      body {
+        color: var(--ds-ink);
+        background:
+          linear-gradient(180deg, rgba(47, 123, 231, 0.08), transparent 22rem),
+          linear-gradient(90deg, rgba(76, 192, 181, 0.08), transparent 34rem),
+          var(--ds-paper);
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.62;
+        background-image:
+          linear-gradient(rgba(23, 38, 55, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(23, 38, 55, 0.04) 1px, transparent 1px);
+        background-size: 42px 42px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        border-bottom: 1px solid rgba(21, 43, 67, 0.12);
+        background: rgba(247, 251, 255, 0.88);
+        backdrop-filter: blur(18px);
+      }
+
+      .topbar__inner {
+        width: var(--container-width);
+        min-height: 72px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-5);
+      }
+
+      .brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-3);
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 8px;
+        color: #f8fbff;
+        background:
+          linear-gradient(135deg, rgba(76, 192, 181, 0.95), rgba(47, 123, 231, 0.95)),
+          #2f7be7;
+        box-shadow: 0 12px 24px rgba(38, 107, 196, 0.28);
+      }
+
+      .brand-text {
+        display: grid;
+        gap: 0.1rem;
+      }
+
+      .brand-text strong {
+        font-family: var(--font-display);
+        font-size: 1rem;
+      }
+
+      .brand-text span {
+        color: var(--ds-muted);
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .topbar__nav {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+      }
+
+      .nav-link,
+      .theme-toggle,
+      .copy-action {
+        min-height: 2.5rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ds-muted);
+        text-decoration: none;
+        font-weight: 700;
+        transition:
+          color var(--transition-fast),
+          border-color var(--transition-fast),
+          background-color var(--transition-fast),
+          transform var(--transition-fast);
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.55rem 0.82rem;
+      }
+
+      .nav-link:hover,
+      .theme-toggle:hover,
+      .copy-action:hover {
+        color: var(--ds-blue);
+        border-color: rgba(47, 123, 231, 0.16);
+        background: rgba(47, 123, 231, 0.06);
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.55rem 0.82rem;
+      }
+
+      .hero {
+        color: #eef6ff;
+        background:
+          linear-gradient(130deg, rgba(7, 17, 29, 1) 0%, rgba(11, 28, 48, 0.98) 48%, rgba(15, 78, 93, 0.96) 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .hero__inner {
+        width: var(--container-width);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(20rem, 0.88fr);
+        gap: var(--space-7);
+        align-items: center;
+        min-height: 34rem;
+        padding: var(--space-8) 0;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        color: var(--color-accent);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 1.1rem;
+        height: 2px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .hero h1 {
+        margin-top: var(--space-4);
+        max-width: 12ch;
+        font-family: var(--font-display);
+        font-size: 4.4rem;
+        line-height: 0.96;
+      }
+
+      .hero__lead {
+        max-width: 60ch;
+        margin-top: var(--space-5);
+        color: #bbcee1;
+        font-size: 1.16rem;
+        line-height: 1.7;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        min-height: 2.85rem;
+        padding: 0.8rem 1.18rem;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-weight: 800;
+        text-decoration: none;
+        transition:
+          transform var(--transition-fast),
+          box-shadow var(--transition-fast),
+          border-color var(--transition-fast),
+          background-color var(--transition-fast);
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+      }
+
+      .button--primary {
+        background: linear-gradient(135deg, #2f7be7 0%, #245fc2 100%);
+        color: #f8fbff;
+        box-shadow: 0 16px 32px rgba(26, 88, 186, 0.38);
+      }
+
+      .button--soft {
+        background: linear-gradient(135deg, rgba(76, 192, 181, 0.28), rgba(76, 192, 181, 0.18));
+        border-color: rgba(76, 192, 181, 0.2);
+        color: #dcfbf8;
+      }
+
+      .button--ghost {
+        background: rgba(11, 20, 33, 0.84);
+        border-color: var(--color-border);
+        color: var(--color-ink);
+      }
+
+      .button--light {
+        background: #ffffff;
+        border-color: rgba(33, 50, 68, 0.12);
+        color: #213244;
+      }
+
+      .button--small {
+        min-height: 2.35rem;
+        padding: 0.52rem 0.82rem;
+        font-size: 0.92rem;
+      }
+
+      .hero-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+        max-width: 42rem;
+      }
+
+      .metric {
+        min-height: 7rem;
+        padding: var(--space-4);
+        border: 1px solid rgba(159, 184, 214, 0.16);
+        border-radius: 8px;
+        background: rgba(10, 20, 33, 0.72);
+      }
+
+      .metric strong {
+        display: block;
+        color: var(--color-brand-strong);
+        font-family: var(--font-display);
+        font-size: 1.65rem;
+      }
+
+      .metric span {
+        display: block;
+        margin-top: var(--space-2);
+        color: #a9bfd5;
+        line-height: 1.35;
+      }
+
+      .command-preview {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border: 1px solid rgba(184, 212, 239, 0.18);
+        border-radius: 12px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+          rgba(6, 13, 23, 0.86);
+        box-shadow: var(--shadow-floating);
+      }
+
+      .preview-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+
+      .preview-title {
+        display: grid;
+        gap: 0.16rem;
+      }
+
+      .preview-title strong {
+        font-family: var(--font-display);
+      }
+
+      .preview-title span {
+        color: #9db2c8;
+        font-size: 0.94rem;
+      }
+
+      .icon-button {
+        display: inline-grid;
+        place-items: center;
+        width: 2.45rem;
+        height: 2.45rem;
+        border: 1px solid var(--color-border);
+        border-radius: 999px;
+        background: rgba(11, 20, 33, 0.88);
+        color: var(--color-brand-strong);
+      }
+
+      .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+      }
+
+      .preview-panel {
+        display: grid;
+        gap: var(--space-3);
+        align-content: start;
+        min-height: 10rem;
+        padding: var(--space-4);
+        border: 1px solid rgba(159, 184, 214, 0.14);
+        border-radius: 8px;
+        background: rgba(10, 19, 31, 0.8);
+      }
+
+      .preview-panel--wide {
+        grid-column: 1 / -1;
+      }
+
+      .status-row,
+      .schedule-row,
+      .source-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+
+      .status-pill,
+      .chip,
+      .source-tag {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        gap: var(--space-2);
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .status-pill {
+        padding: 0.45rem 0.78rem;
+        border: 1px solid transparent;
+      }
+
+      .status-pill::before {
+        content: "";
+        width: 0.42rem;
+        height: 0.42rem;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .status-pill--success {
+        color: var(--color-success);
+        background: var(--color-success-soft);
+        border-color: rgba(78, 196, 141, 0.18);
+      }
+
+      .status-pill--warning {
+        color: var(--color-warning);
+        background: var(--color-warning-soft);
+        border-color: rgba(243, 197, 110, 0.2);
+      }
+
+      .status-pill--info {
+        color: var(--color-info);
+        background: var(--color-info-soft);
+        border-color: rgba(122, 182, 255, 0.18);
+      }
+
+      .status-pill--error {
+        color: var(--color-error);
+        background: var(--color-error-soft);
+        border-color: rgba(255, 143, 145, 0.18);
+      }
+
+      .progress-track {
+        height: 0.55rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(159, 184, 214, 0.16);
+      }
+
+      .progress-track span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--color-accent), var(--color-brand-strong));
+      }
+
+      .section {
+        padding: var(--space-8) 0;
+      }
+
+      .section--dark {
+        color: var(--color-ink);
+        background:
+          linear-gradient(180deg, rgba(151, 201, 255, 0.05), rgba(7, 17, 29, 0.22)),
+          #07111d;
+      }
+
+      .section--blueprint {
+        background:
+          linear-gradient(180deg, rgba(232, 241, 247, 0.76), rgba(255, 255, 255, 0.86)),
+          var(--ds-paper-muted);
+      }
+
+      .section__inner {
+        width: var(--container-width);
+        margin: 0 auto;
+      }
+
+      .section-header {
+        display: grid;
+        grid-template-columns: minmax(0, 0.72fr) minmax(18rem, 1fr);
+        gap: var(--space-6);
+        align-items: end;
+        margin-bottom: var(--space-6);
+      }
+
+      .section-header h2 {
+        margin-top: var(--space-3);
+        font-family: var(--font-display);
+        font-size: 2.35rem;
+        line-height: 1.04;
+      }
+
+      .section-header p {
+        color: var(--ds-muted);
+        line-height: 1.65;
+        font-size: 1.04rem;
+      }
+
+      .section--dark .section-header p {
+        color: var(--color-muted);
+      }
+
+      .principles {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4);
+      }
+
+      .principle-card,
+      .token-card,
+      .type-row,
+      .component-example,
+      .pattern-card,
+      .rule-card,
+      .file-card {
+        border: 1px solid var(--ds-line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.78);
+        box-shadow: var(--ds-shadow);
+      }
+
+      .principle-card {
+        display: grid;
+        gap: var(--space-3);
+        align-content: start;
+        min-height: 12rem;
+        padding: var(--space-5);
+      }
+
+      .principle-card i {
+        display: grid;
+        place-items: center;
+        width: 2.65rem;
+        height: 2.65rem;
+        border-radius: 8px;
+        background: rgba(47, 123, 231, 0.1);
+        color: var(--ds-blue);
+      }
+
+      .principle-card h3,
+      .token-card h3,
+      .component-example h3,
+      .pattern-card h3,
+      .rule-card h3,
+      .file-card h3 {
+        font-family: var(--font-display);
+        font-size: 1.08rem;
+      }
+
+      .principle-card p,
+      .token-card p,
+      .pattern-card p,
+      .rule-card p,
+      .file-card p {
+        color: var(--ds-muted);
+        line-height: 1.55;
+      }
+
+      .token-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.72fr);
+        gap: var(--space-5);
+      }
+
+      .token-group {
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .token-card {
+        padding: var(--space-5);
+      }
+
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-3);
+        margin-top: var(--space-4);
+      }
+
+      .swatch {
+        display: grid;
+        gap: var(--space-2);
+        min-width: 0;
+      }
+
+      .swatch__sample {
+        min-height: 4.5rem;
+        border: 1px solid rgba(24, 42, 62, 0.12);
+        border-radius: 8px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      }
+
+      .swatch__meta {
+        display: grid;
+        gap: 0.1rem;
+        min-width: 0;
+      }
+
+      .swatch__meta strong {
+        overflow-wrap: anywhere;
+        font-size: 0.9rem;
+      }
+
+      .swatch__meta code {
+        overflow-wrap: anywhere;
+        color: var(--ds-muted);
+        font-size: 0.78rem;
+      }
+
+      .copy-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        min-height: 2.2rem;
+        padding: 0;
+      }
+
+      .theme-stack {
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .theme-card {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border: 1px solid var(--ds-line);
+        border-radius: 8px;
+        box-shadow: var(--ds-shadow);
+      }
+
+      .theme-card--dark {
+        color: var(--color-ink);
+        background: #07111d;
+      }
+
+      .theme-card--light {
+        color: #213244;
+        background: #f5f8fc;
+      }
+
+      .theme-card__row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--space-3);
+        align-items: center;
+      }
+
+      .mini-card {
+        padding: var(--space-3);
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        background: var(--color-card);
+      }
+
+      .theme-card--light .mini-card {
+        border-color: rgba(33, 50, 68, 0.1);
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      .type-stack {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .type-row {
+        display: grid;
+        grid-template-columns: minmax(11rem, 0.32fr) minmax(0, 1fr);
+        gap: var(--space-5);
+        align-items: baseline;
+        padding: var(--space-5);
+      }
+
+      .type-meta {
+        display: grid;
+        gap: 0.2rem;
+        color: var(--ds-muted);
+        font-weight: 700;
+      }
+
+      .type-meta code {
+        color: var(--ds-blue);
+        font-size: 0.85rem;
+      }
+
+      .type-display {
+        font-family: var(--font-display);
+        font-size: 2.8rem;
+        line-height: 1.05;
+      }
+
+      .type-heading {
+        font-family: var(--font-display);
+        font-size: 1.85rem;
+        line-height: 1.12;
+      }
+
+      .type-body {
+        max-width: 66ch;
+        color: var(--ds-muted);
+        font-size: 1.04rem;
+        line-height: 1.65;
+      }
+
+      .layout-board {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: var(--space-5);
+      }
+
+      .blueprint {
+        min-height: 26rem;
+        padding: var(--space-5);
+        border: 1px solid var(--ds-line-strong);
+        border-radius: 8px;
+        background:
+          linear-gradient(rgba(47, 123, 231, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(47, 123, 231, 0.08) 1px, transparent 1px),
+          #ffffff;
+        background-size: 24px 24px;
+        box-shadow: var(--ds-shadow);
+      }
+
+      .blueprint-shell {
+        height: 100%;
+        display: grid;
+        grid-template-rows: 3.8rem 1fr;
+        gap: var(--space-4);
+      }
+
+      .blueprint-header,
+      .blueprint-side,
+      .blueprint-main,
+      .blueprint-item {
+        border: 2px solid rgba(47, 123, 231, 0.28);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.76);
+      }
+
+      .blueprint-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-3);
+      }
+
+      .blueprint-dot {
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 999px;
+        background: var(--ds-blue);
+      }
+
+      .blueprint-line {
+        height: 0.65rem;
+        border-radius: 999px;
+        background: rgba(47, 123, 231, 0.2);
+      }
+
+      .blueprint-body {
+        display: grid;
+        grid-template-columns: 13rem 1fr;
+        gap: var(--space-4);
+      }
+
+      .blueprint-side,
+      .blueprint-main {
+        display: grid;
+        gap: var(--space-3);
+        align-content: start;
+        padding: var(--space-4);
+      }
+
+      .layout-specs {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .spec-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-3);
+        align-items: center;
+        padding: var(--space-4);
+        border-bottom: 1px solid var(--ds-line);
+      }
+
+      .spec-row:last-child {
+        border-bottom: 0;
+      }
+
+      .spec-row strong {
+        font-family: var(--font-display);
+      }
+
+      .spec-row span {
+        color: var(--ds-muted);
+      }
+
+      .spec-row code {
+        color: var(--ds-blue);
+        font-weight: 700;
+      }
+
+      .component-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-5);
+      }
+
+      .component-example {
+        display: grid;
+        gap: var(--space-4);
+        align-content: start;
+        padding: var(--space-5);
+      }
+
+      .component-example--dark {
+        color: var(--color-ink);
+        border-color: rgba(159, 184, 214, 0.14);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)),
+          rgba(10, 20, 33, 0.86);
+        box-shadow: var(--shadow-card);
+      }
+
+      .component-example__header {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-3);
+        align-items: start;
+      }
+
+      .component-example__header p {
+        color: var(--ds-muted);
+        line-height: 1.45;
+      }
+
+      .component-example--dark .component-example__header p {
+        color: var(--color-muted);
+      }
+
+      .sample-actions,
+      .chip-row,
+      .status-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        align-items: center;
+      }
+
+      .chip {
+        min-height: 2.4rem;
+        padding: 0.55rem 0.95rem;
+        border: 1px solid var(--color-border);
+        background: rgba(11, 20, 33, 0.88);
+        color: var(--color-muted);
+      }
+
+      .chip--active {
+        background: var(--color-brand-soft);
+        color: var(--color-brand-strong);
+        border-color: rgba(151, 201, 255, 0.18);
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+      }
+
+      label {
+        display: grid;
+        gap: var(--space-2);
+        color: inherit;
+        font-weight: 700;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        min-height: 3rem;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-small);
+        background: rgba(7, 14, 24, 0.92);
+        color: var(--color-ink);
+        padding: 0.86rem 1rem;
+        transition:
+          border-color var(--transition-fast),
+          box-shadow var(--transition-fast),
+          background-color var(--transition-fast);
+      }
+
+      textarea {
+        min-height: 6rem;
+        resize: vertical;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid var(--color-focus);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 1px var(--color-focus-strong);
+      }
+
+      .form-note {
+        color: var(--color-muted);
+        line-height: 1.5;
+      }
+
+      .appointment-card {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        background: rgba(10, 19, 31, 0.82);
+      }
+
+      .appointment-card__top,
+      .appointment-card__actions {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+      }
+
+      .detail-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+      }
+
+      .detail-list dt {
+        color: var(--color-muted);
+        font-size: 0.82rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .detail-list dd {
+        margin-top: 0.2rem;
+      }
+
+      .portal-nav-preview {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .portal-nav-preview button {
+        border: 1px solid rgba(159, 184, 214, 0.08);
+        border-radius: var(--radius-small);
+        background: transparent;
+        color: var(--color-muted);
+        padding: 0.78rem 0.92rem;
+        text-align: left;
+        font-weight: 700;
+      }
+
+      .portal-nav-preview button.is-active {
+        color: var(--color-brand-strong);
+        background: var(--color-brand-soft);
+        border-color: rgba(151, 201, 255, 0.18);
+        box-shadow: 0 12px 28px rgba(9, 32, 66, 0.26);
+      }
+
+      .pattern-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-5);
+      }
+
+      .pattern-card {
+        display: grid;
+        gap: var(--space-4);
+        align-content: start;
+        padding: var(--space-5);
+        min-height: 19rem;
+      }
+
+      .pattern-card__icon {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 8px;
+        color: #ffffff;
+      }
+
+      .pattern-card:nth-child(1) .pattern-card__icon {
+        background: var(--ds-blue);
+      }
+
+      .pattern-card:nth-child(2) .pattern-card__icon {
+        background: var(--ds-teal);
+      }
+
+      .pattern-card:nth-child(3) .pattern-card__icon {
+        background: var(--ds-violet);
+      }
+
+      .pattern-card ul,
+      .rule-card ul {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .pattern-card li,
+      .rule-card li {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--space-2);
+        color: var(--ds-muted);
+        line-height: 1.45;
+      }
+
+      .pattern-card li::before,
+      .rule-card li::before {
+        content: "";
+        width: 0.45rem;
+        height: 0.45rem;
+        margin-top: 0.55rem;
+        border-radius: 999px;
+        background: var(--ds-blue);
+      }
+
+      .rules-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-5);
+      }
+
+      .rule-card,
+      .file-card {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-5);
+        align-content: start;
+      }
+
+      .rule-card--critical {
+        border-color: rgba(200, 91, 97, 0.24);
+        background: linear-gradient(180deg, rgba(255, 143, 145, 0.08), rgba(255, 255, 255, 0.8));
+      }
+
+      .rule-card--positive {
+        border-color: rgba(46, 148, 102, 0.22);
+        background: linear-gradient(180deg, rgba(78, 196, 141, 0.08), rgba(255, 255, 255, 0.8));
+      }
+
+      .source-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4);
+      }
+
+      .source-tag {
+        padding: 0.42rem 0.7rem;
+        background: rgba(47, 123, 231, 0.08);
+        color: var(--ds-blue);
+      }
+
+      .file-card code {
+        display: block;
+        overflow-wrap: anywhere;
+        color: var(--ds-muted);
+        line-height: 1.45;
+      }
+
+      .footer {
+        padding: var(--space-6) 0;
+        color: var(--color-muted);
+        background: #07111d;
+      }
+
+      .footer__inner {
+        width: var(--container-width);
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 1060px) {
+        .hero__inner,
+        .token-layout,
+        .layout-board {
+          grid-template-columns: 1fr;
+        }
+
+        .principles,
+        .pattern-grid,
+        .source-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .component-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 780px) {
+        .topbar__inner {
+          align-items: start;
+          flex-direction: column;
+          padding: var(--space-3) 0;
+        }
+
+        .topbar__nav {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .nav-link,
+        .theme-toggle {
+          justify-content: center;
+        }
+
+        .hero__inner {
+          min-height: auto;
+          padding: var(--space-7) 0;
+        }
+
+        .hero h1 {
+          font-size: 3.15rem;
+        }
+
+        .hero-metrics,
+        .preview-grid,
+        .section-header,
+        .principles,
+        .pattern-grid,
+        .rules-grid,
+        .source-grid,
+        .swatch-grid,
+        .type-row,
+        .field-grid,
+        .detail-list {
+          grid-template-columns: 1fr;
+        }
+
+        .blueprint-body {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .section {
+          padding: var(--space-7) 0;
+        }
+
+        .hero h1 {
+          font-size: 2.55rem;
+        }
+
+        .section-header h2 {
+          font-size: 1.9rem;
+        }
+
+        .type-display {
+          font-size: 2.1rem;
+        }
+
+        .preview-grid {
+          gap: var(--space-3);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand-lockup" href="#top" aria-label="MediCore Center design system home">
+          <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-notes-medical"></i></span>
+          <span class="brand-text">
+            <strong>MediCore Center</strong>
+            <span>Design System</span>
+          </span>
+        </a>
+        <nav class="topbar__nav" aria-label="Design system sections">
+          <a class="nav-link" href="#principles">Principles</a>
+          <a class="nav-link" href="#tokens">Tokens</a>
+          <a class="nav-link" href="#components">Components</a>
+          <a class="nav-link" href="#patterns">Patterns</a>
+          <button class="theme-toggle" type="button" data-theme-toggle>
+            <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+            <span data-theme-label>Dark Theme</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__inner">
+          <div>
+            <p class="eyebrow">Clinical interface standard</p>
+            <h1 id="hero-title">MediCore Center design system</h1>
+            <p class="hero__lead">
+              A dark-first, role-aware medical portal language for public discovery, patient booking,
+              doctor scheduling, and super admin operations. The system keeps complex clinic workflows
+              calm, scannable, and action-ready.
+            </p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="../../src/styles/tokens.css">
+                <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                View Tokens CSS
+              </a>
+              <a class="button button--soft" href="../../index.html">
+                <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>
+                Open Product
+              </a>
+            </div>
+            <div class="hero-metrics" aria-label="Design system coverage">
+              <div class="metric">
+                <strong>4 roles</strong>
+                <span>Public, patient, doctor, and super admin surfaces.</span>
+              </div>
+              <div class="metric">
+                <strong>2 themes</strong>
+                <span>Dark default with a complete light token override.</span>
+              </div>
+              <div class="metric">
+                <strong>AA</strong>
+                <span>Focus-visible, contrast, and responsive behavior baked in.</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="command-preview" aria-label="MediCore portal preview">
+            <div class="preview-top">
+              <div class="preview-title">
+                <strong>Role workspace</strong>
+                <span>Doctor dashboard, today</span>
+              </div>
+              <button class="icon-button" type="button" aria-label="Open notifications">
+                <i class="fa-regular fa-bell" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="preview-grid">
+              <div class="preview-panel">
+                <div class="status-row">
+                  <span class="status-pill status-pill--success">Online</span>
+                  <strong>12</strong>
+                </div>
+                <p class="form-note">Scheduled visits across active clinic hours.</p>
+                <div class="progress-track" aria-hidden="true"><span style="width: 68%"></span></div>
+              </div>
+              <div class="preview-panel">
+                <div class="status-row">
+                  <span class="status-pill status-pill--warning">Pending</span>
+                  <strong>5</strong>
+                </div>
+                <p class="form-note">Requests waiting for review before confirmation.</p>
+                <div class="progress-track" aria-hidden="true"><span style="width: 42%"></span></div>
+              </div>
+              <div class="preview-panel preview-panel--wide">
+                <div class="schedule-row">
+                  <div>
+                    <strong>09:30 Cardiology Consultation</strong>
+                    <p class="form-note">Dr. Ivan Petrov - patient check-in ready</p>
+                  </div>
+                  <span class="status-pill status-pill--info">Queued</span>
+                </div>
+                <div class="schedule-row">
+                  <div>
+                    <strong>11:00 Pediatrics Checkup</strong>
+                    <p class="form-note">Consent reminder sent to guardian</p>
+                  </div>
+                  <span class="status-pill status-pill--success">Confirmed</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="principles" aria-labelledby="principles-title">
+        <div class="section__inner">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">01 Principles</p>
+              <h2 id="principles-title">Designed for clinic pace, not decoration.</h2>
+            </div>
+            <p>
+              MediCore's visual system should feel precise and humane: strong enough for operational
+              tools, calm enough for patients, and clear enough for multilingual use in English and Bulgarian.
+            </p>
+          </div>
+
+          <div class="principles">
+            <article class="principle-card">
+              <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+              <h3>Role clarity</h3>
+              <p>Every screen makes the user's permission level obvious before exposing workflow actions.</p>
+            </article>
+            <article class="principle-card">
+              <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+              <h3>Appointment certainty</h3>
+              <p>Status, date, time, doctor, and service should sit together so the next action is never ambiguous.</p>
+            </article>
+            <article class="principle-card">
+              <i class="fa-solid fa-wave-square" aria-hidden="true"></i>
+              <h3>Clinical calm</h3>
+              <p>Use restrained contrast, glassy dark panels, and sparse accent color to reduce perceived friction.</p>
+            </article>
+            <article class="principle-card">
+              <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+              <h3>Audit confidence</h3>
+              <p>Operational changes need clear feedback, durable history, and visible state transitions.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--blueprint" id="tokens" aria-labelledby="tokens-title">
+        <div class="section__inner">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">02 Tokens</p>
+              <h2 id="tokens-title">Production variables from the current app.</h2>
+            </div>
+            <p>
+              These are the actual token names used in <code>src/styles/tokens.css</code>. New UI should consume
+              semantic variables, not one-off hex values, so dark and light themes stay synchronized.
+            </p>
+          </div>
+
+          <div class="token-layout">
+            <div class="token-group">
+              <article class="token-card">
+                <h3>Core palette</h3>
+                <p>Use brand blue for primary action, teal for supportive action, and warm tones only for feedback.</p>
+                <div class="swatch-grid">
+                  <div class="swatch">
+                    <div class="swatch__sample" style="background: #07111d"></div>
+                    <div class="swatch__meta">
+                      <strong>Surface</strong>
+                      <code>--color-surface</code>
+                    </div>
+                  </div>
+                  <div class="swatch">
+                    <div class="swatch__sample" style="background: #0d1827"></div>
+                    <div class="swatch__meta">
+                      <strong>Surface Strong</strong>
+                      <code>--color-surface-strong</code>
+                    </div>
+                  </div>
+                  <div class="swatch">
+                    <div class="swatch__sample" style="background: #2f7be7"></div>
+                    <div class="swatch__meta">
+                      <strong>Brand</strong>
+                      <code>--color-brand</code>
+                    </div>
+                  </div>
+                  <div class="swatch">
+                    <div class="swatch__sample" style="background: #4cc0b5"></div>
+                    <div class="swatch__meta">
+                      <strong>Accent</strong>
+                      <code>--color-accent</code>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="token-card">
+                <h3>Status palette</h3>
+                <p>Keep status color paired with labels. Color alone is never the only state signal.</p>
+                <div class="swatch-grid">
+                  <div class="swatch">
+                    <div class="swatch__sample" style="background: #4ec48d"></div>
+                    <div class="swatch__meta">
+                      <strong>Success</strong>
+                      <code>--color-success</code>
+                    </div>
+                  </div>
+                  <div class="swatch">
+                    <div class="swatch__sample" style="background: #f3c56e"></div>
+                    <div class="swatch__meta">
+                      <strong>Warning</strong>
+                      <code>--color-warning</code>
+                    </div>
+                  </div>
+                  <div class="swatch">
+                    <div class="swatch__sample" style="background: #ff8f91"></div>
+                    <div class="swatch__meta">
+                      <strong>Error</strong>
+                      <code>--color-error</code>
+                    </div>
+                  </div>
+                  <div class="swatch">
+                    <div class="swatch__sample" style="background: #7ab6ff"></div>
+                    <div class="swatch__meta">
+                      <strong>Info</strong>
+                      <code>--color-info</code>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <aside class="theme-stack" aria-label="Theme examples">
+              <div class="theme-card theme-card--dark">
+                <div class="theme-card__row">
+                  <strong>Dark default</strong>
+                  <span class="source-tag">Product default</span>
+                </div>
+                <div class="mini-card">
+                  <strong>Doctor queue</strong>
+                  <p class="form-note">Deep surfaces, soft borders, blue highlights.</p>
+                </div>
+              </div>
+              <div class="theme-card theme-card--light">
+                <div class="theme-card__row">
+                  <strong>Light override</strong>
+                  <span class="source-tag">Patient-friendly</span>
+                </div>
+                <div class="mini-card">
+                  <strong>Patient profile</strong>
+                  <p style="color: #5f7287">White panels, lower shadows, stronger body text.</p>
+                </div>
+              </div>
+              <article class="token-card">
+                <h3>Structural scale</h3>
+                <div class="source-row">
+                  <span>Small radius</span>
+                  <code>10px</code>
+                </div>
+                <div class="source-row">
+                  <span>Medium radius</span>
+                  <code>16px</code>
+                </div>
+                <div class="source-row">
+                  <span>Large radius</span>
+                  <code>24px</code>
+                </div>
+                <div class="source-row">
+                  <span>Container</span>
+                  <code>min(1180px, 100vw - 2.25rem)</code>
+                </div>
+              </article>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="typography" aria-labelledby="type-title">
+        <div class="section__inner">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">03 Typography</p>
+              <h2 id="type-title">Legible enough for records, distinct enough for brand.</h2>
+            </div>
+            <p>
+              Public Sans carries headings and metrics. Source Sans 3 handles dense copy, controls, and
+              multilingual body content.
+            </p>
+          </div>
+
+          <div class="type-stack">
+            <div class="type-row">
+              <div class="type-meta">
+                <strong>Hero / route title</strong>
+                <code>Public Sans 800</code>
+              </div>
+              <div class="type-display">See doctors, services, and next steps.</div>
+            </div>
+            <div class="type-row">
+              <div class="type-meta">
+                <strong>Section heading</strong>
+                <code>Public Sans 800</code>
+              </div>
+              <div class="type-heading">Clinic and doctor availability overview</div>
+            </div>
+            <div class="type-row">
+              <div class="type-meta">
+                <strong>Operational copy</strong>
+                <code>Source Sans 3 400/600</code>
+              </div>
+              <p class="type-body">
+                Requests remain pending until clinic staff confirms them. Keep labels short, put policy
+                context near the action, and use feedback copy that names the changed object.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--blueprint" id="layout" aria-labelledby="layout-title">
+        <div class="section__inner">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">04 Layout</p>
+              <h2 id="layout-title">A responsive shell for public pages and portals.</h2>
+            </div>
+            <p>
+              The layout system favors scan paths: a public landing grid, then a portal shell with sticky
+              role navigation and a summary header before task views.
+            </p>
+          </div>
+
+          <div class="layout-board">
+            <div class="blueprint" aria-label="Portal layout blueprint">
+              <div class="blueprint-shell">
+                <div class="blueprint-header">
+                  <div class="blueprint-dot"></div>
+                  <div class="blueprint-line" style="width: 42%"></div>
+                  <div class="blueprint-line" style="width: 24%"></div>
+                </div>
+                <div class="blueprint-body">
+                  <div class="blueprint-side">
+                    <div class="blueprint-line" style="width: 80%"></div>
+                    <div class="blueprint-line" style="width: 62%"></div>
+                    <div class="blueprint-line" style="width: 72%"></div>
+                    <div class="blueprint-line" style="width: 56%"></div>
+                  </div>
+                  <div class="blueprint-main">
+                    <div class="blueprint-item" style="height: 6rem"></div>
+                    <div class="blueprint-item" style="height: 4.2rem"></div>
+                    <div class="blueprint-item" style="height: 8rem"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <article class="token-card">
+              <h3>Layout rules</h3>
+              <div class="layout-specs">
+                <div class="spec-row">
+                  <div>
+                    <strong>Public landing</strong>
+                    <span>Hero copy plus clinic snapshot</span>
+                  </div>
+                  <code>.hero-section__grid</code>
+                </div>
+                <div class="spec-row">
+                  <div>
+                    <strong>Portal shell</strong>
+                    <span>Sticky sidebar plus task workspace</span>
+                  </div>
+                  <code>.portal-shell__grid</code>
+                </div>
+                <div class="spec-row">
+                  <div>
+                    <strong>Cards grid</strong>
+                    <span>Reusable doctor/service/history patterns</span>
+                  </div>
+                  <code>.cards-grid</code>
+                </div>
+                <div class="spec-row">
+                  <div>
+                    <strong>Mobile behavior</strong>
+                    <span>Single column, full-width actions, scrollable role nav</span>
+                  </div>
+                  <code>@media 720px</code>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--dark" id="components" aria-labelledby="components-title">
+        <div class="section__inner">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">05 Components</p>
+              <h2 id="components-title">Reusable controls for real clinic workflows.</h2>
+            </div>
+            <p>
+              These examples mirror the current classes in <code>src/styles/components</code>, so the design
+              system can directly guide implementation instead of living as a separate visual exercise.
+            </p>
+          </div>
+
+          <div class="component-grid">
+            <article class="component-example component-example--dark">
+              <div class="component-example__header">
+                <div>
+                  <h3>Buttons and chips</h3>
+                  <p>Primary for committed actions, soft for secondary positive action, ghost for neutral or reversible action.</p>
+                </div>
+                <span class="source-tag">form.css</span>
+              </div>
+              <div class="sample-actions">
+                <button class="button button--primary" type="button">
+                  <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
+                  Submit Request
+                </button>
+                <button class="button button--soft" type="button">
+                  <i class="fa-solid fa-check" aria-hidden="true"></i>
+                  Approve
+                </button>
+                <button class="button button--ghost" type="button">
+                  <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                  Reschedule
+                </button>
+              </div>
+              <div class="chip-row">
+                <button class="chip chip--active" type="button">Cardiology</button>
+                <button class="chip" type="button">Pediatrics</button>
+                <button class="chip" type="button">Working hours</button>
+              </div>
+            </article>
+
+            <article class="component-example component-example--dark">
+              <div class="component-example__header">
+                <div>
+                  <h3>Forms</h3>
+                  <p>Labels stay visible, policy text stays near the action, and feedback is tied to the changed record.</p>
+                </div>
+                <span class="source-tag">form.css</span>
+              </div>
+              <div class="field-grid">
+                <label>
+                  <span>Service</span>
+                  <select>
+                    <option>Cardiology Consultation</option>
+                    <option>Pediatrics Checkup</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Date</span>
+                  <input type="date" value="2026-06-12" />
+                </label>
+              </div>
+              <label>
+                <span>Reason for visit</span>
+                <textarea>Follow-up and ECG interpretation.</textarea>
+              </label>
+              <p class="form-note">Appointments must be requested before the clinic lead-time window.</p>
+            </article>
+
+            <article class="component-example component-example--dark">
+              <div class="component-example__header">
+                <div>
+                  <h3>Status and history cards</h3>
+                  <p>Use status pills with labels, not just color. Appointment history requires service, clinician, time, and next action.</p>
+                </div>
+                <span class="source-tag">cards.css</span>
+              </div>
+              <div class="appointment-card">
+                <div class="appointment-card__top">
+                  <div>
+                    <h3>Cardiology Consultation</h3>
+                    <p class="form-note">Friday, 12 June - 09:30</p>
+                  </div>
+                  <span class="status-pill status-pill--warning">Pending</span>
+                </div>
+                <dl class="detail-list">
+                  <div>
+                    <dt>Doctor</dt>
+                    <dd>Dr. Ivan Petrov</dd>
+                  </div>
+                  <div>
+                    <dt>Contact</dt>
+                    <dd>patient@example.com</dd>
+                  </div>
+                </dl>
+                <div class="appointment-card__actions">
+                  <button class="button button--ghost button--small" type="button">Cancel</button>
+                  <button class="button button--primary button--small" type="button">Propose time</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="component-example component-example--dark">
+              <div class="component-example__header">
+                <div>
+                  <h3>Portal navigation</h3>
+                  <p>Role navigation is compact, persistent, and stateful. Active view is visually stronger than hover.</p>
+                </div>
+                <span class="source-tag">navigation.css</span>
+              </div>
+              <div class="portal-nav-preview" aria-label="Portal navigation preview">
+                <button class="is-active" type="button">Dashboard</button>
+                <button type="button">Book appointment</button>
+                <button type="button">My appointments</button>
+                <button type="button">Patient profile</button>
+              </div>
+              <div class="status-grid">
+                <span class="status-pill status-pill--success">Active</span>
+                <span class="status-pill status-pill--info">Proposed</span>
+                <span class="status-pill status-pill--error">Revoked</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="patterns" aria-labelledby="patterns-title">
+        <div class="section__inner">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">06 Patterns</p>
+              <h2 id="patterns-title">Role-specific page patterns.</h2>
+            </div>
+            <p>
+              The same components shift priority by role: patients need certainty, doctors need queue speed,
+              and administrators need control plus auditability.
+            </p>
+          </div>
+
+          <div class="pattern-grid">
+            <article class="pattern-card">
+              <span class="pattern-card__icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+              <h3>Patient workspace</h3>
+              <p>Lead with next appointment and booking confidence.</p>
+              <ul>
+                <li>Next visit and status timeline appear before forms.</li>
+                <li>Booking policy lives next to the request form.</li>
+                <li>Profile fields focus on reminder reliability.</li>
+              </ul>
+            </article>
+            <article class="pattern-card">
+              <span class="pattern-card__icon" aria-hidden="true"><i class="fa-solid fa-user-doctor"></i></span>
+              <h3>Doctor workspace</h3>
+              <p>Lead with capacity, queue decisions, and schedule ownership.</p>
+              <ul>
+                <li>Summary cards show load, pending approvals, and slots.</li>
+                <li>Queue cards expose approve, reject, and reschedule actions.</li>
+                <li>Weekly hours and exceptions stay in one schedule view.</li>
+              </ul>
+            </article>
+            <article class="pattern-card">
+              <span class="pattern-card__icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+              <h3>Super admin workspace</h3>
+              <p>Lead with operational health and reversible staff controls.</p>
+              <ul>
+                <li>Staff states use active, disabled, and revoked language.</li>
+                <li>Clinic policy changes include immediate feedback.</li>
+                <li>Audit logs are treated as first-class content.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--blueprint" id="rules" aria-labelledby="rules-title">
+        <div class="section__inner">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">07 Quality Rules</p>
+              <h2 id="rules-title">Guardrails for future implementation.</h2>
+            </div>
+            <p>
+              These rules keep the product cohesive as new services, views, and role workflows are added.
+            </p>
+          </div>
+
+          <div class="rules-grid">
+            <article class="rule-card rule-card--positive">
+              <h3>Do</h3>
+              <ul>
+                <li>Use semantic CSS variables from <code>tokens.css</code>.</li>
+                <li>Pair every destructive or workflow-changing action with visible feedback.</li>
+                <li>Keep mobile actions full-width when the workflow is form-heavy.</li>
+                <li>Make active role, active view, and appointment status visible together.</li>
+              </ul>
+            </article>
+            <article class="rule-card rule-card--critical">
+              <h3>Avoid</h3>
+              <ul>
+                <li>Do not introduce one-off hex values outside the token layer.</li>
+                <li>Do not rely on color alone for status or validation.</li>
+                <li>Do not place patient, doctor, and admin workflows in the same visual priority.</li>
+                <li>Do not hide policy windows below submit buttons or behind accordions.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="source" aria-labelledby="source-title">
+        <div class="section__inner">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">08 Source Map</p>
+              <h2 id="source-title">Where this system lives in the repo.</h2>
+            </div>
+            <p>
+              The design system is intentionally mapped to existing files, so updates can move from this
+              documentation into production without renaming the UI language.
+            </p>
+          </div>
+
+          <div class="source-grid">
+            <article class="file-card">
+              <span class="source-tag">Tokens</span>
+              <h3>Global theme variables</h3>
+              <code>src/styles/tokens.css</code>
+              <p>Colors, radius, shadow, spacing, fonts, and light theme overrides.</p>
+            </article>
+            <article class="file-card">
+              <span class="source-tag">Components</span>
+              <h3>Cards, forms, navigation</h3>
+              <code>src/styles/components/*.css</code>
+              <p>Buttons, chips, panels, status pills, history cards, portal navigation, and fields.</p>
+            </article>
+            <article class="file-card">
+              <span class="source-tag">Screens</span>
+              <h3>Landing and portal shells</h3>
+              <code>src/styles/pages/home.css</code>
+              <p>Hero composition, portal layout, sidebars, headers, and responsive behavior.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <p>MediCore Center design system</p>
+        <p>Built from the current project tokens and role workflows.</p>
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const toggle = document.querySelector("[data-theme-toggle]");
+      const label = document.querySelector("[data-theme-label]");
+
+      function syncThemeLabel() {
+        const isLight = root.dataset.theme === "light";
+        label.textContent = isLight ? "Light Theme" : "Dark Theme";
+      }
+
+      toggle.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+        syncThemeLabel();
+      });
+
+      document.querySelectorAll(".portal-nav-preview button").forEach((button) => {
+        button.addEventListener("click", () => {
+          button.parentElement
+            .querySelectorAll("button")
+            .forEach((item) => item.classList.toggle("is-active", item === button));
+        });
+      });
+
+      syncThemeLabel();
+    </script>
+  </body>
+</html>

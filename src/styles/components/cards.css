@@ -148,16 +148,27 @@
 
 .status-pill {
   display: inline-flex;
+  align-items: center;
   width: fit-content;
   align-self: start;
   justify-self: start;
+  gap: var(--space-2);
   padding: 0.45rem 0.8rem;
   border-radius: 999px;
   border: 1px solid transparent;
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.status-pill::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
 }
 
 .status-pill--success {
@@ -248,7 +259,7 @@
   font-weight: 700;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   .history-card__header {
     flex-direction: column;
   }

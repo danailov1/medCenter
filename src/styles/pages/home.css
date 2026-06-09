@@ -196,17 +196,7 @@
   border-top: 1px solid rgba(159, 184, 214, 0.08);
 }
 
-@media (max-width: 1120px) {
-  .portal-grid--two {
-    grid-template-columns: 1fr;
-  }
-
-  .portal-grid--three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 960px) {
+@media (max-width: 1060px) {
   .hero-section__grid,
   .auth-entry__grid,
   .portal-shell__grid {
@@ -239,7 +229,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 780px) {
   .hero-section {
     padding: calc(var(--space-7) + 1.5rem) 0 var(--space-7);
   }

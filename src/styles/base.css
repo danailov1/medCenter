@@ -176,12 +176,22 @@ textarea:focus-visible {
   box-shadow: 0 0 0 1px var(--color-focus-strong);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   .toast-stack {
     right: var(--space-3);
     left: var(--space-3);
     top: 4.75rem;
     width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

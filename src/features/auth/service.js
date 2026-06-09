@@ -377,7 +377,11 @@ export async function signInWithCredentials({ email, password }) {
   try {
     const auth = getFirebaseAuth();
     if (!auth) {
-      throw new Error("Firebase Auth is not initialized.");
+      return {
+        isSuccess: false,
+        authState: getAuthState(),
+        message: t("authService.disabled"),
+      };
     }
 
     const credential = await signInWithEmailAndPassword(auth, normalizedEmail, normalizedPassword);

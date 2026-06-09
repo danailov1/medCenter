@@ -81,12 +81,7 @@ function mapAppointmentDoc(docSnapshot) {
 }
 
 function ensureFirestoreDb() {
-  const db = getFirestoreDb();
-  if (!db) {
-    throw new Error("Firestore is not initialized.");
-  }
-
-  return db;
+  return getFirestoreDb();
 }
 
 function scopeCanManageAppointment(scope, appointment) {
@@ -147,34 +142,29 @@ async function inferBookingFailureState(slotReference, rateLimitReference) {
 
 export async function fetchAppointmentsFromFirebase() {
   const db = ensureFirestoreDb();
-  const appointmentsQuery = query(collection(db, APPOINTMENTS_COLLECTION), orderBy("createdAt", "desc"));
-  const snapshot = await getDocs(appointmentsQuery);
+  if (!db) return [];
+  const q = query(collection(db, APPOINTMENTS_COLLECTION), orderBy("createdAt", "desc"));
+  const snapshot = await getDocs(q);
   return snapshot.docs.map(mapAppointmentDoc);
 }
 
 export async function fetchPatientAppointmentsFromFirebase(patientUid) {
   const db = ensureFirestoreDb();
-  const normalizedUid = String(patientUid || "").trim();
-  if (!normalizedUid) {
-    return [];
-  }
-
-  const appointmentsQuery = query(collection(db, APPOINTMENTS_COLLECTION), where("patientUid", "==", normalizedUid));
-  const snapshot = await getDocs(appointmentsQuery);
-  return snapshot.docs
-    .map(mapAppointmentDoc)
-    .sort((first, second) => String(second.createdAt).localeCompare(String(first.createdAt)));
+  if (!db) return [];
+  const uid = String(patientUid || "").trim();
+  if (!uid) return [];
+  const q = query(collection(db, APPOINTMENTS_COLLECTION), where("patientUid", "==", uid));
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(mapAppointmentDoc).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
 export async function fetchDoctorAppointmentsFromFirebase(doctorId) {
   const db = ensureFirestoreDb();
-  const normalizedDoctorId = String(doctorId || "").trim();
-  if (!normalizedDoctorId) {
-    return [];
-  }
-
-  const appointmentsQuery = query(collection(db, APPOINTMENTS_COLLECTION), where("doctorId", "==", normalizedDoctorId));
-  const snapshot = await getDocs(appointmentsQuery);
+  if (!db) return [];
+  const id = String(doctorId || "").trim();
+  if (!id) return [];
+  const q = query(collection(db, APPOINTMENTS_COLLECTION), where("doctorId", "==", id));
+  const snapshot = await getDocs(q);
   return snapshot.docs
     .map(mapAppointmentDoc)
     .sort((first, second) => String(second.createdAt).localeCompare(String(first.createdAt)));
@@ -182,6 +172,7 @@ export async function fetchDoctorAppointmentsFromFirebase(doctorId) {
 
 export async function createAppointmentInFirebase(appointment) {
   const db = ensureFirestoreDb();
+  if (!db) return null;
 
   const slotId = buildAppointmentSlotKey(appointment.doctorId, appointment.date, appointment.time);
   const rateLimitKey = String(appointment.patientUid || "").trim();
@@ -262,6 +253,7 @@ export async function createAppointmentInFirebase(appointment) {
 
 export async function cancelAppointmentInFirebase(appointmentId, scope) {
   const db = ensureFirestoreDb();
+  if (!db) return null;
   const appointmentReference = doc(db, APPOINTMENTS_COLLECTION, String(appointmentId || "").trim());
 
   return runTransaction(db, async (transaction) => {
@@ -306,6 +298,7 @@ export async function cancelAppointmentInFirebase(appointmentId, scope) {
 
 export async function rescheduleAppointmentInFirebase(appointmentId, scope, date, time) {
   const db = ensureFirestoreDb();
+  if (!db) return null;
   const normalizedDate = String(date || "").trim();
   const normalizedTime = String(time || "").trim();
   const appointmentReference = doc(db, APPOINTMENTS_COLLECTION, String(appointmentId || "").trim());
@@ -383,6 +376,7 @@ export async function rescheduleAppointmentInFirebase(appointmentId, scope, date
 
 export async function proposeAppointmentRescheduleInFirebase(appointmentId, scope, date, time) {
   const db = ensureFirestoreDb();
+  if (!db) return null;
   const normalizedDate = String(date || "").trim();
   const normalizedTime = String(time || "").trim();
   const appointmentReference = doc(db, APPOINTMENTS_COLLECTION, String(appointmentId || "").trim());
@@ -454,6 +448,7 @@ export async function proposeAppointmentRescheduleInFirebase(appointmentId, scop
 
 export async function acceptAppointmentProposalInFirebase(appointmentId, scope) {
   const db = ensureFirestoreDb();
+  if (!db) return null;
   const appointmentReference = doc(db, APPOINTMENTS_COLLECTION, String(appointmentId || "").trim());
 
   return runTransaction(db, async (transaction) => {
@@ -500,6 +495,7 @@ export async function acceptAppointmentProposalInFirebase(appointmentId, scope) 
 
 export async function declineAppointmentProposalInFirebase(appointmentId, scope) {
   const db = ensureFirestoreDb();
+  if (!db) return null;
   const appointmentReference = doc(db, APPOINTMENTS_COLLECTION, String(appointmentId || "").trim());
 
   return runTransaction(db, async (transaction) => {
@@ -545,6 +541,7 @@ export async function declineAppointmentProposalInFirebase(appointmentId, scope)
 
 export async function updateAppointmentStatusInFirebase(appointmentId, scope, status, meta = {}) {
   const db = ensureFirestoreDb();
+  if (!db) return null;
   const normalizedStatus = String(status || "").trim();
   const appointmentReference = doc(db, APPOINTMENTS_COLLECTION, String(appointmentId || "").trim());
 
